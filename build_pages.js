@@ -62,7 +62,7 @@ const TABS = `<nav class="tabbar">
     <span>Share</span></button>
   <button class="tab" data-go="grown">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2v.2a2 2 0 11-4 0v-.1A1.7 1.7 0 005 19.4l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 002.6 15H2.4a2 2 0 110-4h.1A1.7 1.7 0 004.6 9l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 009 4.6V4.4a2 2 0 114 0v.1A1.7 1.7 0 0015 6.6l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 001.2 2.9h.2a2 2 0 110 4h-.1z"/></svg>
-    <span>Grown-ups</span></button>
+    <span>Settings</span></button>
 </nav>`;
 
 /* The child app. A null kid means the app asks who's using the phone. */

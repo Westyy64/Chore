@@ -12,6 +12,8 @@ const dom = mk("child1.html"), { window } = dom;
 const $ = id => window.document.getElementById(id);
 const click = el => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
 const val = e => window.eval(e);
+/* Settings is passcode-locked; ui-test-lock.js covers the keypad itself. */
+const unlock = () => window.eval("UNLOCKED=true;renderGrown()");
 const tab = n => click([...window.document.querySelectorAll(".tab")].find(t => t.dataset.go === n));
 
 console.log("1. First run offers all three names");
@@ -26,7 +28,7 @@ console.log("   stored:", val("NAMES").join(" · "));
 
 console.log("\n2. Real names replace slot numbers everywhere");
 ok($("topname").textContent.includes("Alex"), "the header should use it");
-tab("grown");
+tab("grown"); unlock();
 const grown = $("grown").textContent;
 ok(grown.includes("Bailey") && grown.includes("Casey"), "the roster should name the brothers");
 /* Placeholders and the explanatory sentence legitimately mention the slots;
@@ -37,7 +39,7 @@ const rosterOnly = $("grown").innerHTML
 ok(!/Child [123]/.test(rosterOnly), "no slot numbers should be left in the rosters");
 const rot = $("grown").innerHTML;
 ok(/Bailey|Casey|Alex/.test(rot), "rotation tables should carry names");
-console.log("   Grown-ups roster names everyone ✓");
+console.log("   Settings roster names everyone ✓");
 
 console.log("\n3. The daily grid shows who has it each day");
 const grid = ($("grown").innerHTML.match(/<div class="daygrid">[\s\S]*?<\/div>\s*<\/div>/) || [""])[0];
@@ -45,9 +47,9 @@ ok(/Alex|Bailey|Casey/.test(grid), "the seven-day grid should use short names, g
 console.log("  ", (grid.match(/>(\w{2,6})</g) || []).slice(0, 10).join(" ").replace(/[><]/g, " ").trim());
 
 console.log("\n4. Renaming later updates everything");
-tab("grown");
+tab("grown"); unlock();
 const inputs = [...window.document.querySelectorAll("#grown [data-name-slot]")];
-ok(inputs.length === 3, "Grown-ups should list all three, got " + inputs.length);
+ok(inputs.length === 3, "Settings should list all three, got " + inputs.length);
 inputs.find(i => i.dataset.nameSlot === "2").value = "Casey";
 click($("saveWho"));
 ok(val("NAMES")[2] === "Casey", "the rename should stick");

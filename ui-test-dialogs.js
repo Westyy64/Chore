@@ -13,6 +13,8 @@ window.scrollTo = () => {};
 const doc = window.document, $ = id => doc.getElementById(id);
 const click = el => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
 const val = e => window.eval(e);
+/* Settings is passcode-locked; ui-test-lock.js covers the keypad itself. */
+const unlock = () => window.eval("UNLOCKED=true;renderGrown()");
 const tab = n => click([...doc.querySelectorAll(".tab")].find(t => t.dataset.go === n));
 const sheetOpen = () => $("sheet-ov").classList.contains("open");
 const yes = () => { ok(sheetOpen(), "a sheet should have opened to ask"); click($("ask-yes")); };
@@ -56,7 +58,7 @@ console.log("  4 crests → treat → " + val("S").crests + " left ✓");
 
 /* ── editor ────────────────────────────────────────────────── */
 console.log("\nEditor");
-tab("grown");
+tab("grown"); unlock();
 const before = val("PLAN").fixed.length;
 val('delJob("fixed",0)'); yes();
 ok(val("PLAN").fixed.length === before - 1, "delete should work, " + before + " → " + val("PLAN").fixed.length);
@@ -68,7 +70,7 @@ console.log("  reset restores: " + val("PLAN").fixed.length + " ✓");
 
 /* ── wipe ──────────────────────────────────────────────────── */
 console.log("\nWipe");
-tab("grown");
+tab("grown"); unlock();
 click($("wipe")); yes();
 ok(val("S").money === 0 && val("S").crests === 0, "wipe should clear everything");
 console.log("  wiped to $0 / 0 crests ✓");

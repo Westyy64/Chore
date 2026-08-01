@@ -109,7 +109,8 @@ const DEFAULT_PLAN = {
   fixed: [
     { id: "tidy",  icon: "🧸", name: "Tidy your space & pick up your things" },
     { id: "weeds", icon: "🌿", name: "Outside tidy: pull 3 weeds" },
-    { id: "read",  icon: "📚", name: "Homework + read (60 mins per week)" },
+    { id: "homework", icon: "✏️", name: "Homework" },
+    { id: "read", icon: "📚", name: "Reading", log: "minutes", goal: 60 },
   ],
   /* Two ways a job can rotate.
        mode "daily" — a different child every single day. `start` is who has
@@ -307,6 +308,50 @@ function rosterFor(week) {
       });
 }
 
+/* ── logged values ───────────────────────────────────────────
+   Some jobs record a number as well as a tick — reading is minutes, with a
+   weekly target rather than a daily one. Values live in wk.log, keyed the
+   same way as ticks, so a deleted job's numbers are simply ignored. */
+
+function loggedJobs() {
+  return allJobs().filter(j => j.log);
+}
+
+function logTotal(state, week, jobId) {
+  const wk = state.weeks[week];
+  if (!wk || !wk.log) return 0;
+  let n = 0;
+  for (const k in wk.log) if (k.slice(0, k.indexOf(":")) === jobId) n += Number(wk.log[k]) || 0;
+  return n;
+}
+
+function logFor(state, week, key) {
+  const wk = state.weeks[week];
+  return (wk && wk.log && Number(wk.log[key])) || 0;
+}
+
+/* Returns the minutes actually stored, after clamping. */
+function setLog(state, week, key, value) {
+  const wk = weekOf(state, week);
+  wk.log = wk.log || {};
+  const n = Math.max(0, Math.min(600, Math.round(Number(value) || 0)));
+  if (n === 0) { delete wk.log[key]; delete wk.ticks[key]; }
+  else { wk.log[key] = n; wk.ticks[key] = 1; }   // logging time is the tick
+  return n;
+}
+
+/* Is this particular job-day satisfied?
+
+   For a job with a weekly target, hitting the target settles the whole week:
+   60 minutes of reading done across three evenings shouldn't leave four days
+   looking missed. Otherwise it's just the tick. */
+function isDone(state, week, a) {
+  const wk = state.weeks[week];
+  if (!wk) return false;
+  if (a.job.log && a.job.goal && logTotal(state, week, a.job.id) >= a.job.goal) return true;
+  return !!wk.ticks[a.key];
+}
+
 /* ── what's tickable ─────────────────────────────────────────
    A job can only be ticked on its own day. Future days are always shut;
    earlier days in this week are shut too unless a grown-up has turned on
@@ -326,7 +371,7 @@ function blankState(kidId) {
   return { v: SCHEMA, kid: kidId, weeks: {}, crests: 0, money: 0, ledger: [], applied: [] };
 }
 function blankWeek() {
-  return { ticks: {}, sealed: false, claimed: {} };
+  return { ticks: {}, log: {}, sealed: false, claimed: {} };
 }
 function keyFor(kidId) { return "quest-" + kidId + "-v1"; }
 
@@ -371,11 +416,11 @@ function weekOf(state, w) {
 function progress(state, kidId, week) {
   const list = assignments(kidId, week);
   const wk = state.weeks[week] || blankWeek();
-  const done = list.filter(a => wk.ticks[a.key]).length;
+  const done = list.filter(a => isDone(state, week, a)).length;
 
   const plates = DAYS.map((_, d) => {
     const forDay = list.filter(a => a.day === d);
-    return { day: d, total: forDay.length, done: forDay.filter(a => wk.ticks[a.key]).length };
+    return { day: d, total: forDay.length, done: forDay.filter(a => isDone(state, week, a)).length };
   });
 
   return {
@@ -385,6 +430,12 @@ function progress(state, kidId, week) {
     plates,
     lit: plates.filter(p => p.total > 0 && p.done === p.total).length,
     perfect: done === list.length && list.length > 0,
+    logs: loggedJobs().map(j => ({
+      job: j,
+      done: logTotal(state, week, j.id),
+      goal: j.goal || 0,
+      met: !j.goal || logTotal(state, week, j.id) >= j.goal,
+    })),
     jobsToSeal: Math.max(0, Math.ceil(list.length * SEAL_AT) - done),
     platesToSeal: Math.max(0, SEAL_PLATES - plates.filter(p => p.total > 0 && p.done === p.total).length),
   };
@@ -440,20 +491,23 @@ function encodeCode(state, kidId, week) {
   for (let i = 0; i < bits.length; i += 5)
     packed += parseInt(bits.slice(i, i + 5).padEnd(5, "0"), 2).toString(32);
 
-  const parts = ["CQ2", kidIndex(kidId), week, packed, state.crests, Math.round(state.money), planHash()];
+  /* Logged values ride as a compact list so the Hall can show reading too. */
+  const logs = loggedJobs().map(j => logTotal(state, week, j.id)).join("-") || "0";
+  const parts = ["CQ3", kidIndex(kidId), week, packed, state.crests, Math.round(state.money), logs, planHash()];
   return parts.join(".") + "." + checksum(parts.join("."));
 }
 
 function decodeCode(code) {
   const raw = String(code).trim().replace(/\s+/g, "");
   const parts = raw.split(".");
-  if (parts.length !== 8 || parts[0] !== "CQ2") throw new Error("That doesn't look like a quest code.");
-  if (checksum(parts.slice(0, 7).join(".")) !== parts[7]) throw new Error("That code is missing a character or two — ask for it again.");
+  if (parts.length !== 9 || parts[0] !== "CQ3") throw new Error("That doesn't look like a quest code.");
+  if (checksum(parts.slice(0, 8).join(".")) !== parts[8]) throw new Error("That code is missing a character or two — ask for it again.");
 
   const kid = KIDS[Number(parts[1])];
   if (!kid) throw new Error("That code names a child this app doesn't know.");
   const week = Number(parts[2]);
-  const theirHash = parts[6];
+  const theirHash = parts[7];
+  const logged = String(parts[6]).split("-").map(Number);
 
   /* If their chore list differs from ours the bits mean different jobs,
      so report the totals but don't pretend to know which ones. */
@@ -469,8 +523,10 @@ function decodeCode(code) {
   const done = sameList ? Object.keys(ticks).length : bits.split("").filter(b => b === "1").length;
   const total = sameList ? list.length : bits.replace(/0+$/, "").length;
 
+  const logs = loggedJobs().map((j, i) => ({ job: j, done: logged[i] || 0, goal: j.goal || 0,
+                                             met: !j.goal || (logged[i] || 0) >= j.goal }));
   return { kid, week, ticks, crests: Number(parts[4]), money: Number(parts[5]),
-           total, done, sameList, theirHash };
+           total, done, sameList, theirHash, logs };
 }
 
 /* A grown-up's adjustment, sent back the other way.
@@ -504,8 +560,10 @@ function checksum(s) {
 function encodePlan() {
   /* Packed as bare arrays rather than objects — the key names would be
      two thirds of the code otherwise. */
+  /* [id, icon, name, log, goal] — the last two are what makes reading a
+     minutes box rather than a tick, so they have to travel too. */
   const compact = [
-    PLAN.fixed.map(j => [j.id, j.icon, j.name]),
+    PLAN.fixed.map(j => [j.id, j.icon, j.name, j.log || 0, j.goal || 0]),
     PLAN.rotating.map(j => [j.id, j.icon, j.name, j.mode || "block", j.mode === "daily" ? j.start : j.base]),
     PLAN.extras.map(j => [j.id, j.icon, j.name, j.slots]),
     PLAN.shared.map(j => [j.id, j.icon, j.name, j.day]),
@@ -535,7 +593,11 @@ function decodePlan(code) {
   if (!Array.isArray(c) || c.length !== 4) throw new Error("That chore-list code is missing some jobs.");
 
   const plan = {
-    fixed:    c[0].map(a => ({ id: a[0], icon: a[1], name: a[2] })),
+    fixed:    c[0].map(a => {
+      const j = { id: a[0], icon: a[1], name: a[2] };
+      if (a[3]) { j.log = a[3]; if (a[4]) j.goal = a[4]; }
+      return j;
+    }),
     rotating: c[1].map(a => a[3] === "daily"
       ? { id: a[0], icon: a[1], name: a[2], mode: "daily", start: a[4] }
       : { id: a[0], icon: a[1], name: a[2], mode: "block", base: a[4] }),

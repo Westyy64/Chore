@@ -33,10 +33,10 @@ dom.window.confirm = () => false; dom.window.scrollTo = () => {};
 const $ = id => dom.window.document.getElementById(id);
 $("wName").value = "Alex";
 $("wGo").dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
-[...dom.window.document.querySelectorAll(".tab")].find(t => t.dataset.go === "grown")
-  .dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
+/* The About card lives in Settings, which is passcode-locked. */
+dom.window.eval("UNLOCKED=true;renderGrown()");
 const about = $("grown").textContent;
-ok(about.includes("All rights reserved"), "Grown-ups should show the notice");
+ok(about.includes("All rights reserved"), "Settings should show the notice");
 ok(about.includes(String(YEAR)), "with the year");
 ok(/stays in this browser/.test(about), "and say the data stays local");
 console.log("  ", (about.match(/© \d{4}[^E]*/) || ["?"])[0].trim().replace(/\s+/g, " ").slice(0, 76));

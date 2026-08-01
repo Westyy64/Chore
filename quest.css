@@ -67,7 +67,8 @@ a{color:var(--house)}
 
 /* ══════════════ THE SHIELD — signature ══════════════ */
 .shield-stage{display:flex;flex-direction:column;align-items:center;padding:10px 0 4px;position:relative}
-.shield-svg{width:min(78vw,268px);height:auto;display:block;overflow:visible}
+.shield-svg{width:min(86vw,320px);height:auto;display:block;overflow:visible}
+.cover{transition:opacity .6s cubic-bezier(.4,0,.2,1)}
 .plate{transition:fill .45s ease,opacity .45s ease}
 .plate-off{fill:var(--ink3);opacity:.85}
 .plate-part{fill:var(--house);opacity:.28}
@@ -75,7 +76,8 @@ a{color:var(--house)}
 .plate-edge{fill:none;stroke:#0e0b1c;stroke-width:2.5}
 .shield-frame{fill:none;stroke:var(--line2);stroke-width:3;transition:stroke .5s ease}
 .sealed .shield-frame{stroke:var(--gold);filter:drop-shadow(0 0 9px var(--gold-dim))}
-.plate-day{font-family:var(--display);font-size:12px;font-weight:700;fill:#0e0b1c;opacity:.55;letter-spacing:.05em}
+.plate-day{font-family:var(--display);font-size:12px;font-weight:700;letter-spacing:.05em;
+  transition:opacity .6s ease,fill .6s ease;paint-order:stroke;stroke:#141126;stroke-width:3px}
 .plate-off + .plate-day,.plate-day.off{fill:var(--dim);opacity:1}
 .shield-caption{font-family:var(--display);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:14px;text-align:center}
 .shield-caption b{color:var(--house)}
@@ -309,3 +311,47 @@ textarea{resize:vertical;min-height:76px;font-size:14px;line-height:1.5;word-bre
 .nameslot[data-house=crimson]{border-left:3px solid #c8404f}
 .nameslot[data-house=azure]{border-left:3px solid #4183d6}
 .nameslot[data-house=emerald]{border-left:3px solid #2fa077}
+
+/* ══════════════ LOGGED VALUES ══════════════ */
+.quest-log{cursor:default}
+.minbox{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+.minstep{width:29px;height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--ink3);
+  color:var(--muted);font-size:16px;font-weight:700;padding:0;display:flex;align-items:center;justify-content:center}
+.minstep:disabled{opacity:.3}
+.minstep:active{transform:scale(.92)}
+.mininput{width:52px;height:32px;text-align:center;padding:0;font-size:15px;font-weight:600;
+  background:var(--ink3);border:1px solid var(--line2);border-radius:8px;color:var(--vellum);
+  -moz-appearance:textfield;appearance:textfield}
+.mininput::-webkit-outer-spin-button,.mininput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.mininput:focus{border-color:var(--house);outline:none}
+.quest-log.done .mininput{border-color:var(--house);color:var(--house)}
+.quest-log.done .quest-name{text-decoration:none;color:var(--vellum)}
+
+.meter{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:14px}
+.meter.met{border-color:var(--house-line)}
+.meter-name{font-size:13.5px;font-weight:600}
+.meter-val{font-family:var(--display);font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
+.meter.met .meter-val{color:var(--house)}
+.meter .bar{margin-top:10px}
+.meter .bar i{background:var(--house)}
+.meter-note{font-size:11.5px;color:var(--dim);margin-top:7px}
+.hall-log{font-size:12px;color:var(--muted);margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.hall-log b{color:var(--vellum);font-family:var(--display);font-weight:700}
+.hall-log.met b{color:var(--pos)}
+
+/* ══════════════ SETTINGS LOCK ══════════════ */
+.lock{text-align:center;padding:26px 0 10px;max-width:300px;margin:0 auto}
+.lock-icon{font-size:34px;opacity:.85}
+.lock-title{font-family:var(--display);font-size:17px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-top:12px}
+.lock-sub{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+.pips{display:flex;justify-content:center;gap:14px;margin:26px 0 28px}
+.pip{width:13px;height:13px;border-radius:50%;border:2px solid var(--line2);transition:all .18s}
+.pip.on{background:var(--house);border-color:var(--house)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.pips.wrong{animation:shake .42s}
+.pips.wrong .pip{border-color:var(--neg);background:transparent}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.key{height:58px;border-radius:14px;border:1px solid var(--line);background:var(--ink2);
+  font-family:var(--display);font-size:22px;font-weight:700;color:var(--vellum);padding:0}
+.key:active{transform:scale(.94);background:var(--ink3)}
+.key-del{font-family:var(--body);font-size:17px;color:var(--muted)}

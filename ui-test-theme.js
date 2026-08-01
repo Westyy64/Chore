@@ -8,6 +8,8 @@ window.confirm = () => false; window.scrollTo = () => {};
 const doc = window.document, $ = id => doc.getElementById(id);
 const click = el => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
 const val = e => window.eval(e);
+/* Settings is passcode-locked; ui-test-lock.js covers the keypad itself. */
+const unlock = () => window.eval("UNLOCKED=true;renderGrown()");
 const tab = n => click([...doc.querySelectorAll(".tab")].find(t => t.dataset.go === n));
 const houseVar = () => doc.body.style.getPropertyValue("--house").trim();
 
@@ -37,8 +39,8 @@ ok($("sigil").innerHTML.includes("🐺"), "and in the header sigil");
 console.log("  shield boss and header sigil both carry it");
 
 console.log("\nChanging it later");
-tab("grown");
-ok(!!$("gPick"), "Grown-ups should hold a picker");
+tab("grown"); unlock();
+ok(!!$("gPick"), "Settings should hold a picker");
 click([...doc.querySelectorAll("#gPick [data-colour]")].find(b => b.dataset.colour === "teal"));
 ok(houseVar() === "#2aa5b8", "teal should apply, got '" + houseVar() + "'");
 $("ownEmblem").value = "🦖";

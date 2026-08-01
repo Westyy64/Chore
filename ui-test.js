@@ -20,6 +20,8 @@ const click = el => el.dispatchEvent(new window.MouseEvent("click", { bubbles: t
 /* let/const at the top of a classic script are lexical globals, so they never
    land on `window` — reach them by evaluating inside the page instead. */
 const val = expr => window.eval(expr);
+/* Settings is passcode-locked; ui-test-lock.js covers the keypad itself. */
+const unlock = () => window.eval("UNLOCKED=true;renderGrown()");
 /* Destructive actions ask with an in-app sheet now, so answer it. */
 const confirmSheet = () => {
   ok($("sheet-ov").classList.contains("open"), "a confirmation sheet should be open");
@@ -72,7 +74,7 @@ console.log("  today ticks and unticks freely");
 /* ── catching up ───────────────────────────────────────────── */
 if (past) {
   console.log("\nCatching up");
-  click([...doc.querySelectorAll(".tab")].find(t => t.dataset.go === "grown"));
+  click([...doc.querySelectorAll(".tab")].find(t => t.dataset.go === "grown")); unlock();
   click($("backfill"));
   ok(val("S").prefs.backfill === true, "the switch should turn on");
   click([...doc.querySelectorAll(".tab")].find(t => t.dataset.go === "chart"));
@@ -80,7 +82,7 @@ if (past) {
   click(past2);
   ok(ticked() === 1, "an earlier day should now tick, got " + ticked());
   console.log("  earlier days open when the switch is on");
-  click([...doc.querySelectorAll(".tab")].find(t => t.dataset.go === "grown"));
+  click([...doc.querySelectorAll(".tab")].find(t => t.dataset.go === "grown")); unlock();
   click($("backfill"));
 }
 

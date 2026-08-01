@@ -89,7 +89,8 @@ a{color:var(--house)}
 
 /* ══════════════ THE SHIELD — signature ══════════════ */
 .shield-stage{display:flex;flex-direction:column;align-items:center;padding:10px 0 4px;position:relative}
-.shield-svg{width:min(78vw,268px);height:auto;display:block;overflow:visible}
+.shield-svg{width:min(86vw,320px);height:auto;display:block;overflow:visible}
+.cover{transition:opacity .6s cubic-bezier(.4,0,.2,1)}
 .plate{transition:fill .45s ease,opacity .45s ease}
 .plate-off{fill:var(--ink3);opacity:.85}
 .plate-part{fill:var(--house);opacity:.28}
@@ -97,7 +98,8 @@ a{color:var(--house)}
 .plate-edge{fill:none;stroke:#0e0b1c;stroke-width:2.5}
 .shield-frame{fill:none;stroke:var(--line2);stroke-width:3;transition:stroke .5s ease}
 .sealed .shield-frame{stroke:var(--gold);filter:drop-shadow(0 0 9px var(--gold-dim))}
-.plate-day{font-family:var(--display);font-size:12px;font-weight:700;fill:#0e0b1c;opacity:.55;letter-spacing:.05em}
+.plate-day{font-family:var(--display);font-size:12px;font-weight:700;letter-spacing:.05em;
+  transition:opacity .6s ease,fill .6s ease;paint-order:stroke;stroke:#141126;stroke-width:3px}
 .plate-off + .plate-day,.plate-day.off{fill:var(--dim);opacity:1}
 .shield-caption{font-family:var(--display);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:14px;text-align:center}
 .shield-caption b{color:var(--house)}
@@ -331,6 +333,50 @@ textarea{resize:vertical;min-height:76px;font-size:14px;line-height:1.5;word-bre
 .nameslot[data-house=crimson]{border-left:3px solid #c8404f}
 .nameslot[data-house=azure]{border-left:3px solid #4183d6}
 .nameslot[data-house=emerald]{border-left:3px solid #2fa077}
+
+/* ══════════════ LOGGED VALUES ══════════════ */
+.quest-log{cursor:default}
+.minbox{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+.minstep{width:29px;height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--ink3);
+  color:var(--muted);font-size:16px;font-weight:700;padding:0;display:flex;align-items:center;justify-content:center}
+.minstep:disabled{opacity:.3}
+.minstep:active{transform:scale(.92)}
+.mininput{width:52px;height:32px;text-align:center;padding:0;font-size:15px;font-weight:600;
+  background:var(--ink3);border:1px solid var(--line2);border-radius:8px;color:var(--vellum);
+  -moz-appearance:textfield;appearance:textfield}
+.mininput::-webkit-outer-spin-button,.mininput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.mininput:focus{border-color:var(--house);outline:none}
+.quest-log.done .mininput{border-color:var(--house);color:var(--house)}
+.quest-log.done .quest-name{text-decoration:none;color:var(--vellum)}
+
+.meter{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:14px}
+.meter.met{border-color:var(--house-line)}
+.meter-name{font-size:13.5px;font-weight:600}
+.meter-val{font-family:var(--display);font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
+.meter.met .meter-val{color:var(--house)}
+.meter .bar{margin-top:10px}
+.meter .bar i{background:var(--house)}
+.meter-note{font-size:11.5px;color:var(--dim);margin-top:7px}
+.hall-log{font-size:12px;color:var(--muted);margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.hall-log b{color:var(--vellum);font-family:var(--display);font-weight:700}
+.hall-log.met b{color:var(--pos)}
+
+/* ══════════════ SETTINGS LOCK ══════════════ */
+.lock{text-align:center;padding:26px 0 10px;max-width:300px;margin:0 auto}
+.lock-icon{font-size:34px;opacity:.85}
+.lock-title{font-family:var(--display);font-size:17px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-top:12px}
+.lock-sub{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+.pips{display:flex;justify-content:center;gap:14px;margin:26px 0 28px}
+.pip{width:13px;height:13px;border-radius:50%;border:2px solid var(--line2);transition:all .18s}
+.pip.on{background:var(--house);border-color:var(--house)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.pips.wrong{animation:shake .42s}
+.pips.wrong .pip{border-color:var(--neg);background:transparent}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.key{height:58px;border-radius:14px;border:1px solid var(--line);background:var(--ink2);
+  font-family:var(--display);font-size:22px;font-weight:700;color:var(--vellum);padding:0}
+.key:active{transform:scale(.94);background:var(--ink3)}
+.key-del{font-family:var(--body);font-size:17px;color:var(--muted)}
 </style>
 </head>
 <style>
@@ -496,7 +542,8 @@ const DEFAULT_PLAN = {
   fixed: [
     { id: "tidy",  icon: "🧸", name: "Tidy your space & pick up your things" },
     { id: "weeds", icon: "🌿", name: "Outside tidy: pull 3 weeds" },
-    { id: "read",  icon: "📚", name: "Homework + read (60 mins per week)" },
+    { id: "homework", icon: "✏️", name: "Homework" },
+    { id: "read", icon: "📚", name: "Reading", log: "minutes", goal: 60 },
   ],
   /* Two ways a job can rotate.
        mode "daily" — a different child every single day. `start` is who has
@@ -694,6 +741,50 @@ function rosterFor(week) {
       });
 }
 
+/* ── logged values ───────────────────────────────────────────
+   Some jobs record a number as well as a tick — reading is minutes, with a
+   weekly target rather than a daily one. Values live in wk.log, keyed the
+   same way as ticks, so a deleted job's numbers are simply ignored. */
+
+function loggedJobs() {
+  return allJobs().filter(j => j.log);
+}
+
+function logTotal(state, week, jobId) {
+  const wk = state.weeks[week];
+  if (!wk || !wk.log) return 0;
+  let n = 0;
+  for (const k in wk.log) if (k.slice(0, k.indexOf(":")) === jobId) n += Number(wk.log[k]) || 0;
+  return n;
+}
+
+function logFor(state, week, key) {
+  const wk = state.weeks[week];
+  return (wk && wk.log && Number(wk.log[key])) || 0;
+}
+
+/* Returns the minutes actually stored, after clamping. */
+function setLog(state, week, key, value) {
+  const wk = weekOf(state, week);
+  wk.log = wk.log || {};
+  const n = Math.max(0, Math.min(600, Math.round(Number(value) || 0)));
+  if (n === 0) { delete wk.log[key]; delete wk.ticks[key]; }
+  else { wk.log[key] = n; wk.ticks[key] = 1; }   // logging time is the tick
+  return n;
+}
+
+/* Is this particular job-day satisfied?
+
+   For a job with a weekly target, hitting the target settles the whole week:
+   60 minutes of reading done across three evenings shouldn't leave four days
+   looking missed. Otherwise it's just the tick. */
+function isDone(state, week, a) {
+  const wk = state.weeks[week];
+  if (!wk) return false;
+  if (a.job.log && a.job.goal && logTotal(state, week, a.job.id) >= a.job.goal) return true;
+  return !!wk.ticks[a.key];
+}
+
 /* ── what's tickable ─────────────────────────────────────────
    A job can only be ticked on its own day. Future days are always shut;
    earlier days in this week are shut too unless a grown-up has turned on
@@ -713,7 +804,7 @@ function blankState(kidId) {
   return { v: SCHEMA, kid: kidId, weeks: {}, crests: 0, money: 0, ledger: [], applied: [] };
 }
 function blankWeek() {
-  return { ticks: {}, sealed: false, claimed: {} };
+  return { ticks: {}, log: {}, sealed: false, claimed: {} };
 }
 function keyFor(kidId) { return "quest-" + kidId + "-v1"; }
 
@@ -758,11 +849,11 @@ function weekOf(state, w) {
 function progress(state, kidId, week) {
   const list = assignments(kidId, week);
   const wk = state.weeks[week] || blankWeek();
-  const done = list.filter(a => wk.ticks[a.key]).length;
+  const done = list.filter(a => isDone(state, week, a)).length;
 
   const plates = DAYS.map((_, d) => {
     const forDay = list.filter(a => a.day === d);
-    return { day: d, total: forDay.length, done: forDay.filter(a => wk.ticks[a.key]).length };
+    return { day: d, total: forDay.length, done: forDay.filter(a => isDone(state, week, a)).length };
   });
 
   return {
@@ -772,6 +863,12 @@ function progress(state, kidId, week) {
     plates,
     lit: plates.filter(p => p.total > 0 && p.done === p.total).length,
     perfect: done === list.length && list.length > 0,
+    logs: loggedJobs().map(j => ({
+      job: j,
+      done: logTotal(state, week, j.id),
+      goal: j.goal || 0,
+      met: !j.goal || logTotal(state, week, j.id) >= j.goal,
+    })),
     jobsToSeal: Math.max(0, Math.ceil(list.length * SEAL_AT) - done),
     platesToSeal: Math.max(0, SEAL_PLATES - plates.filter(p => p.total > 0 && p.done === p.total).length),
   };
@@ -827,20 +924,23 @@ function encodeCode(state, kidId, week) {
   for (let i = 0; i < bits.length; i += 5)
     packed += parseInt(bits.slice(i, i + 5).padEnd(5, "0"), 2).toString(32);
 
-  const parts = ["CQ2", kidIndex(kidId), week, packed, state.crests, Math.round(state.money), planHash()];
+  /* Logged values ride as a compact list so the Hall can show reading too. */
+  const logs = loggedJobs().map(j => logTotal(state, week, j.id)).join("-") || "0";
+  const parts = ["CQ3", kidIndex(kidId), week, packed, state.crests, Math.round(state.money), logs, planHash()];
   return parts.join(".") + "." + checksum(parts.join("."));
 }
 
 function decodeCode(code) {
   const raw = String(code).trim().replace(/\s+/g, "");
   const parts = raw.split(".");
-  if (parts.length !== 8 || parts[0] !== "CQ2") throw new Error("That doesn't look like a quest code.");
-  if (checksum(parts.slice(0, 7).join(".")) !== parts[7]) throw new Error("That code is missing a character or two — ask for it again.");
+  if (parts.length !== 9 || parts[0] !== "CQ3") throw new Error("That doesn't look like a quest code.");
+  if (checksum(parts.slice(0, 8).join(".")) !== parts[8]) throw new Error("That code is missing a character or two — ask for it again.");
 
   const kid = KIDS[Number(parts[1])];
   if (!kid) throw new Error("That code names a child this app doesn't know.");
   const week = Number(parts[2]);
-  const theirHash = parts[6];
+  const theirHash = parts[7];
+  const logged = String(parts[6]).split("-").map(Number);
 
   /* If their chore list differs from ours the bits mean different jobs,
      so report the totals but don't pretend to know which ones. */
@@ -856,8 +956,10 @@ function decodeCode(code) {
   const done = sameList ? Object.keys(ticks).length : bits.split("").filter(b => b === "1").length;
   const total = sameList ? list.length : bits.replace(/0+$/, "").length;
 
+  const logs = loggedJobs().map((j, i) => ({ job: j, done: logged[i] || 0, goal: j.goal || 0,
+                                             met: !j.goal || (logged[i] || 0) >= j.goal }));
   return { kid, week, ticks, crests: Number(parts[4]), money: Number(parts[5]),
-           total, done, sameList, theirHash };
+           total, done, sameList, theirHash, logs };
 }
 
 /* A grown-up's adjustment, sent back the other way.
@@ -891,8 +993,10 @@ function checksum(s) {
 function encodePlan() {
   /* Packed as bare arrays rather than objects — the key names would be
      two thirds of the code otherwise. */
+  /* [id, icon, name, log, goal] — the last two are what makes reading a
+     minutes box rather than a tick, so they have to travel too. */
   const compact = [
-    PLAN.fixed.map(j => [j.id, j.icon, j.name]),
+    PLAN.fixed.map(j => [j.id, j.icon, j.name, j.log || 0, j.goal || 0]),
     PLAN.rotating.map(j => [j.id, j.icon, j.name, j.mode || "block", j.mode === "daily" ? j.start : j.base]),
     PLAN.extras.map(j => [j.id, j.icon, j.name, j.slots]),
     PLAN.shared.map(j => [j.id, j.icon, j.name, j.day]),
@@ -922,7 +1026,11 @@ function decodePlan(code) {
   if (!Array.isArray(c) || c.length !== 4) throw new Error("That chore-list code is missing some jobs.");
 
   const plan = {
-    fixed:    c[0].map(a => ({ id: a[0], icon: a[1], name: a[2] })),
+    fixed:    c[0].map(a => {
+      const j = { id: a[0], icon: a[1], name: a[2] };
+      if (a[3]) { j.log = a[3]; if (a[4]) j.goal = a[4]; }
+      return j;
+    }),
     rotating: c[1].map(a => a[3] === "daily"
       ? { id: a[0], icon: a[1], name: a[2], mode: "daily", start: a[4] }
       : { id: a[0], icon: a[1], name: a[2], mode: "block", base: a[4] }),
@@ -1009,6 +1117,8 @@ function renderHall() {
         <div class="hall-stat"><b>${r.crests}</b>crests</div>
         <div class="hall-stat"><b>$${r.money}</b>owed</div>
       </div>
+      ${(r.logs || []).filter(L => L.goal).map(L => `<div class="hall-log${L.met ? " met" : ""}">
+        ${esc(L.name)}: <b>${L.done}/${L.goal} mins</b>${L.met ? " ✓" : ""}</div>`).join("")}
       <div class="stale">${stale ? "⚠️ This code is from " + prettyWeek(r.week) + ", not this week. Ask for a fresh one." : "Sent " + ago}</div>
       ${r.sameList === false ? `<div class="mismatch">Their chore list (<b>${esc(r.theirHash)}</b>) doesn't match yours (<b>${planHash()}</b>),
         so the totals are right but the individual jobs can't be matched up. Send them your chore-list code from below.</div>` : ""}
@@ -1089,7 +1199,8 @@ function readCode() {
   const prev = P.reports[d.kid.id];
   const store = () => {
     P.reports[d.kid.id] = { week: d.week, done: d.done, total: d.total, crests: d.crests,
-                            money: d.money, at: Date.now(), sameList: d.sameList, theirHash: d.theirHash };
+                            money: d.money, at: Date.now(), sameList: d.sameList, theirHash: d.theirHash,
+                            logs: d.logs.map(L => ({ id: L.job.id, name: L.job.name, done: L.done, goal: L.goal, met: L.met })) };
     save();
     $("inCode").value = "";
     toast(nameOfId(d.kid.id) + "'s week is in", true);

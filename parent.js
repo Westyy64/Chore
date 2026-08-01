@@ -58,6 +58,8 @@ function renderHall() {
         <div class="hall-stat"><b>${r.crests}</b>crests</div>
         <div class="hall-stat"><b>$${r.money}</b>owed</div>
       </div>
+      ${(r.logs || []).filter(L => L.goal).map(L => `<div class="hall-log${L.met ? " met" : ""}">
+        ${esc(L.name)}: <b>${L.done}/${L.goal} mins</b>${L.met ? " ✓" : ""}</div>`).join("")}
       <div class="stale">${stale ? "⚠️ This code is from " + prettyWeek(r.week) + ", not this week. Ask for a fresh one." : "Sent " + ago}</div>
       ${r.sameList === false ? `<div class="mismatch">Their chore list (<b>${esc(r.theirHash)}</b>) doesn't match yours (<b>${planHash()}</b>),
         so the totals are right but the individual jobs can't be matched up. Send them your chore-list code from below.</div>` : ""}
@@ -138,7 +140,8 @@ function readCode() {
   const prev = P.reports[d.kid.id];
   const store = () => {
     P.reports[d.kid.id] = { week: d.week, done: d.done, total: d.total, crests: d.crests,
-                            money: d.money, at: Date.now(), sameList: d.sameList, theirHash: d.theirHash };
+                            money: d.money, at: Date.now(), sameList: d.sameList, theirHash: d.theirHash,
+                            logs: d.logs.map(L => ({ id: L.job.id, name: L.job.name, done: L.done, goal: L.goal, met: L.met })) };
     save();
     $("inCode").value = "";
     toast(nameOfId(d.kid.id) + "'s week is in", true);

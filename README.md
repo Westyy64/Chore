@@ -4,7 +4,7 @@
 > Not licensed for redistribution — see `LICENSE.txt`.
 
 Five self-contained pages, one shared rotation. Each child gets their own chart;
-grown-ups get the Quest Hall.
+settings get the Quest Hall.
 
 **Every page is a single standalone file.** Open `index.html` and the whole app is
 there — no other file needs to load for it to work. `index.html` asks who is using
@@ -95,13 +95,38 @@ suppressed confirm answers "no", so the action silently does nothing while looki
 like it worked. Every destructive step asks with a sheet inside the app instead,
 and `ui-test-dialogs.js` runs the whole set with dialogs forced off.
 
+## Settings and the passcode
+
+The fourth tab is **Settings**, behind a four-digit code. It ships as **9876** and
+unlocks for the session only — closing the app relocks it. The chart, purse and
+share screens stay open; only the parts that could be abused are gated.
+
+Be clear-eyed about what this is: the shipped code sits in a file served from
+GitHub Pages, so anyone who thinks to view the page source can read it. It stops an
+opportunistic tap, not a determined teenager. **Settings → Passcode** sets your own,
+which is stored on the device and is genuinely not lookup-able. There is no recovery
+if you forget it — clearing the site data is the only way back.
+
+## Reading, and jobs that record a number
+
+Homework and reading are separate jobs. Reading has a **minutes box instead of a
+tick**, with − and + steppers, and a meter under the shield tracking the week
+against the 60-minute target.
+
+The target is weekly, not daily, so hitting 60 minutes **settles all seven reading
+rows at once** — 60 minutes across three evenings shouldn't leave four days looking
+missed. Entering minutes is the tick; there is no separate box to check.
+
+Any job can be turned into a minutes job: **Settings → edit a job → weekly minutes
+target**. Leave it empty for a plain tick.
+
 ## Ticking
 
 A job can only be ticked **on its own day**. Tomorrow's jobs show a padlock;
 yesterday's show a dash and say a grown-up can open them. Today's tick and untick
 freely on a tap — no confirmation, because a mis-tap should cost one tap.
 
-**Grown-ups → Ticking rules → Allow catching up** opens earlier days in the current
+**Settings → Ticking rules → Allow catching up** opens earlier days in the current
 week, for when someone did the job but forgot to tick it. Past weeks are always
 read-only.
 
@@ -140,7 +165,7 @@ applying the wrong thing.
 ## Copyright
 
 Every page carries a notice in its head, a banner at the top of its script, and one
-in its manifest. It's also visible to anyone using the app, under **Grown-ups →
+in its manifest. It's also visible to anyone using the app, under **Settings →
 About** and in the Hall. `LICENSE.txt` spells out all-rights-reserved and credits
 the two typefaces, which are open-licensed.
 
@@ -180,7 +205,7 @@ is never uploaded. The weekly progress codes carry ticks and totals only, no nam
 
 Each child picks a **house colour** from eight, and a **symbol** from sixteen — or
 types their own emoji. Both are offered during setup, before the app even starts,
-and can be changed any time under **Grown-ups → Colour and symbol**. Taps apply
+and can be changed any time under **Settings → Colour and symbol**. Taps apply
 straight away, so they can watch the app recolour while choosing.
 
 The colour drives the whole app: the shield plates, the tab bar, buttons, tags. The
@@ -200,7 +225,7 @@ only useful if you can see who has what. Once all three are in, every roster in 
 app — the daily grid, the block tables, the weekend extras, the Quest Hall — says
 each child's real name rather than "Child 2".
 
-All three can be re-edited any time under **Grown-ups → Everyone's names**, or in the
+All three can be re-edited any time under **Settings → Everyone's names**, or in the
 Hall. Names are stored on the device, shared by all four pages on it.
 
 To save typing them on four phones, names ride along inside the **chore-list code** —
@@ -212,7 +237,7 @@ Blank names fall back to the numbered labels, so nothing breaks if you skip it.
 
 ## Editing the chore list
 
-**Grown-ups** holds a full editor, split into the four kinds of job: every day,
+**Settings** holds a full editor, split into the four kinds of job: every day,
 rotating, weekend extras, and all-three-together. Every row can be tapped to edit,
 moved with ↑ ↓, or removed with ✕, and each section has an **Add a job** button.
 There's a **Put the original chore list back** at the bottom.
@@ -225,7 +250,7 @@ or set one to *sits out* to give them a rest turn.
 
 The sync codes are a row of bits in chore-list order, so every device has to agree
 about the list. Each list therefore has a four-character **stamp**, shown in
-Grown-ups and in the Hall, and it travels inside every week code.
+Settings and in the Hall, and it travels inside every week code.
 
 After you change anything, tap **Copy chore-list code** and paste it into the other
 phones. If you forget, nothing breaks quietly — the Hall reads the totals but says
@@ -266,6 +291,8 @@ To change the list permanently for any new install, edit `DEFAULT_PLAN` in
 | `ui-test-privacy.js` | Proves a typed name never leaves the device |
 | `check-private.js` | Pre-push scan for anything private. `node check-private.js` |
 | `ui-test-legal.js` | Checks the copyright notice is present and visible |
+| `ui-test-reading.js` | Reading minutes, the weekly target, and the shield reveal |
+| `ui-test-lock.js` | The Settings passcode, including changing it |
 | `LICENSE.txt` | All rights reserved, plus the font licences |
 
 After changing anything, bump `V` in `sw.js` so phones pick up the new version.
