@@ -1,0 +1,36 @@
+{
+  "id": "./child1.html",
+  "name": "Child 1's Quest",
+  "short_name": "Child 1",
+  "description": "Family chore chart.",
+  "start_url": "./child1.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#141126",
+  "theme_color": "#141126",
+  "icons": [
+    {
+      "src": "icon-child1-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-child1-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-child1-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

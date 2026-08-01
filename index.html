@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Family Quest">
+<meta name="theme-color" content="#141126">
+<title>Family Quest</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-app-192.png">
+<link rel="apple-touch-icon" href="icon-app-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════ FAMILY QUEST — heraldic design tokens ══════════════ */
+:root{
+  --ink:#141126; --ink2:#1c1834; --ink3:#262042; --ink4:#312a52;
+  --line:#332c53; --line2:#453b6b;
+  --vellum:#f4ead4; --muted:#a598c9; --dim:#6d6392; --faint:#453e66;
+  --gold:#e3b23c; --gold-dim:#e3b23c22; --gold-line:#e3b23c55;
+  --crimson:#c8404f; --azure:#4183d6; --emerald:#2fa077;
+  --pos:#4bc98a; --neg:#e0576b;
+  --house:var(--gold); --house-soft:#e3b23c22; --house-line:#e3b23c66;
+  --r:14px; --r-sm:9px;
+  --display:'Cinzel',Georgia,serif;
+  --body:'Outfit',system-ui,-apple-system,sans-serif;
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+}
+body[data-house=crimson]{--house:#c8404f;--house-soft:#c8404f26;--house-line:#c8404f66}
+body[data-house=azure]  {--house:#4183d6;--house-soft:#4183d626;--house-line:#4183d666}
+body[data-house=emerald]{--house:#2fa077;--house-soft:#2fa07726;--house-line:#2fa07766}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--ink)}
+body{
+  font-family:var(--body);color:var(--vellum);font-size:15px;line-height:1.5;
+  display:flex;flex-direction:column;overflow-x:hidden;
+  background-image:radial-gradient(ellipse at 50% -10%,#2a2350 0%,transparent 60%);
+  background-repeat:no-repeat;
+}
+button{font-family:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font-family:inherit;font-size:16px}
+a{color:var(--house)}
+::-webkit-scrollbar{width:0;height:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+
+/* ══════════════ SHELL ══════════════ */
+#app{flex:1;display:flex;flex-direction:column;padding-top:var(--sat)}
+.screen{display:none}
+.screen.on{display:block;animation:rise .2s ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wrap{padding:18px 16px calc(96px + var(--sab));max-width:620px;margin:0 auto;width:100%}
+
+.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 4px;max-width:620px;margin:0 auto;width:100%}
+.sigil{width:34px;height:34px;flex-shrink:0}
+.topname{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1}
+.topweek{font-size:11.5px;color:var(--muted);letter-spacing:.04em;margin-top:2px}
+.topbar .grow{flex:1}
+
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;justify-content:center;gap:2px;
+  background:rgba(17,14,32,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding:6px 8px calc(8px + var(--sab));
+}
+.tab{flex:1;max-width:150px;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 5px;color:var(--dim);border-radius:10px}
+.tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab span{font-size:9.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
+.tab.on{color:var(--house)}
+
+/* ══════════════ TYPE ══════════════ */
+.eyebrow{font-family:var(--display);font-size:10px;letter-spacing:.26em;color:var(--gold);text-transform:uppercase;font-weight:700}
+.sec{font-family:var(--display);font-size:12px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;font-weight:700;display:flex;align-items:center;gap:11px;margin:26px 0 12px}
+.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.sub{font-size:13px;color:var(--muted)}
+.tiny{font-size:11.5px;color:var(--dim);line-height:1.5}
+
+/* ══════════════ THE SHIELD — signature ══════════════ */
+.shield-stage{display:flex;flex-direction:column;align-items:center;padding:10px 0 4px;position:relative}
+.shield-svg{width:min(78vw,268px);height:auto;display:block;overflow:visible}
+.plate{transition:fill .45s ease,opacity .45s ease}
+.plate-off{fill:var(--ink3);opacity:.85}
+.plate-part{fill:var(--house);opacity:.28}
+.plate-on{fill:var(--house);opacity:1}
+.plate-edge{fill:none;stroke:#0e0b1c;stroke-width:2.5}
+.shield-frame{fill:none;stroke:var(--line2);stroke-width:3;transition:stroke .5s ease}
+.sealed .shield-frame{stroke:var(--gold);filter:drop-shadow(0 0 9px var(--gold-dim))}
+.plate-day{font-family:var(--display);font-size:12px;font-weight:700;fill:#0e0b1c;opacity:.55;letter-spacing:.05em}
+.plate-off + .plate-day,.plate-day.off{fill:var(--dim);opacity:1}
+.shield-caption{font-family:var(--display);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:14px;text-align:center}
+.shield-caption b{color:var(--house)}
+.shield-caption.sealed-txt{color:var(--gold)}
+@keyframes seal{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
+.shield-stage.just-sealed .shield-svg{animation:seal .7s ease}
+
+/* ══════════════ QUEST ROWS ══════════════ */
+.daygrp{margin-bottom:18px}
+.daygrp-hd{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.daygrp-name{font-family:var(--display);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--vellum)}
+.daygrp-hd .rule{flex:1;height:1px;background:var(--line)}
+.daygrp-count{font-size:11px;color:var(--dim);letter-spacing:.06em}
+.daygrp.is-today .daygrp-name{color:var(--house)}
+.pill-today{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--house);padding:2px 8px;border-radius:20px}
+
+.quest{
+  width:100%;display:flex;align-items:center;gap:13px;text-align:left;
+  background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);
+  padding:13px 14px;margin-bottom:8px;transition:border-color .18s,background .18s,opacity .3s;
+}
+.quest:active{transform:scale(.99)}
+.quest.done{opacity:.55;background:var(--ink2)}
+.quest.done .quest-name{text-decoration:line-through;color:var(--muted)}
+.quest-icon{font-size:20px;width:26px;text-align:center;flex-shrink:0}
+.quest-main{flex:1;min-width:0}
+.quest-name{font-size:14.5px;font-weight:500;line-height:1.35}
+.quest-tag{font-family:var(--display);font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--dim);margin-top:4px;display:inline-block}
+.quest-tag.rot{color:var(--house)}
+.quest-tag.shared{color:var(--gold)}
+.check{
+  width:29px;height:29px;flex-shrink:0;border-radius:50%;border:2px solid var(--line2);
+  display:flex;align-items:center;justify-content:center;font-size:15px;color:transparent;
+  background:none;transition:all .2s;
+}
+.quest.done .check{background:var(--house);border-color:var(--house);color:var(--ink)}
+
+.resting{background:var(--ink2);border:1px dashed var(--line2);border-radius:var(--r);padding:13px 15px;margin-bottom:8px;display:flex;gap:12px;align-items:center}
+.resting .quest-icon{opacity:.4}
+.resting-txt{font-size:13px;color:var(--muted)}
+.resting-txt b{color:var(--vellum);font-weight:600}
+
+/* ══════════════ PURSE / CRESTS ══════════════ */
+.purse{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.coin-card{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:15px}
+.coin-card .lbl{font-family:var(--display);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.coin-card .val{font-family:var(--display);font-size:30px;font-weight:700;line-height:1.1;margin-top:6px}
+.coin-card .val.gold{color:var(--gold)}
+.coin-card .val.pos{color:var(--pos)}
+.coin-card .note{font-size:11px;color:var(--dim);margin-top:4px}
+
+.crest-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.crest{width:30px;height:34px}
+.crest.spent{opacity:.22}
+
+.shop{display:flex;flex-direction:column;gap:8px}
+.buy{
+  width:100%;display:flex;align-items:center;gap:13px;text-align:left;
+  background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;
+  transition:border-color .18s;
+}
+.buy:disabled{opacity:.45}
+.buy:not(:disabled){border-color:var(--house-line)}
+.buy .quest-icon{font-size:19px}
+.buy-name{flex:1;font-size:14.5px;font-weight:500}
+.cost{font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--gold);white-space:nowrap;display:flex;align-items:center;gap:5px}
+.cost svg{width:15px;height:17px}
+
+/* ══════════════ GENERIC ══════════════ */
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card + .card{margin-top:10px}
+.btn{border-radius:11px;border:1px solid var(--line2);background:var(--ink3);color:var(--vellum);font-size:14px;font-weight:600;padding:12px 16px;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.btn-house{background:var(--house);border-color:var(--house);color:var(--ink)}
+.btn-ghost{background:transparent;color:var(--muted)}
+.btn-full{width:100%}
+.btn-sm{padding:8px 12px;font-size:12.5px;border-radius:9px}
+.row{display:flex;gap:9px;align-items:center}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+input[type=text],input[type=number],textarea{
+  width:100%;background:var(--ink3);border:1px solid var(--line2);border-radius:10px;
+  color:var(--vellum);padding:12px 13px;
+}
+textarea{resize:vertical;min-height:76px;font-size:14px;line-height:1.5;word-break:break-all}
+.code-out{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;letter-spacing:.04em;
+  background:var(--ink);border:1px dashed var(--gold-line);border-radius:10px;padding:13px;
+  color:var(--gold);word-break:break-all;line-height:1.6;
+}
+.mq{display:flex;align-items:center;gap:12px;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;margin-bottom:8px}
+.mq-main{flex:1;min-width:0}
+.mq-name{font-size:14px;font-weight:500;line-height:1.35}
+.mq-amt{font-family:var(--display);font-size:15px;font-weight:700;color:var(--pos);white-space:nowrap}
+.mq.claimed{opacity:.5}
+.led{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.led:last-child{border-bottom:none}
+.led-n{font-size:13px;color:var(--vellum)}
+.led-t{font-size:11px;color:var(--dim);margin-top:2px}
+.led-d{font-family:var(--display);font-size:14px;font-weight:700;white-space:nowrap}
+.led-d.up{color:var(--pos)}.led-d.down{color:var(--neg)}
+.empty{text-align:center;padding:34px 16px;color:var(--muted);font-size:13.5px;line-height:1.6}
+.empty .eyebrow{display:block;margin-bottom:8px}
+
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(24px);
+  bottom:calc(84px + var(--sab));z-index:60;background:var(--ink3);border:1px solid var(--line2);
+  border-radius:11px;padding:12px 18px;font-size:13.5px;font-weight:500;
+  opacity:0;pointer-events:none;transition:all .25s;max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.gold{border-color:var(--gold);color:var(--gold)}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.cf{position:absolute;top:-14px;width:8px;height:13px;border-radius:1px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(680deg);opacity:0}}
+
+/* ══════════════ PARENT HALL ══════════════ */
+.hall-kid{background:var(--ink2);border:1px solid var(--line);border-left:3px solid var(--house);border-radius:var(--r);padding:15px;margin-bottom:10px}
+.hall-kid[data-house=crimson]{border-left-color:#c8404f}
+.hall-kid[data-house=azure]{border-left-color:#4183d6}
+.hall-kid[data-house=emerald]{border-left-color:#2fa077}
+.hall-name{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.bar{height:7px;background:var(--ink4);border-radius:4px;overflow:hidden;margin-top:11px}
+.bar i{display:block;height:100%;border-radius:4px;transition:width .5s ease}
+.hall-stats{display:flex;gap:16px;margin-top:11px;flex-wrap:wrap}
+.hall-stat{font-size:12px;color:var(--muted)}
+.hall-stat b{font-family:var(--display);font-size:15px;color:var(--vellum);display:block;font-weight:700}
+.rota{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+.rota th{font-family:var(--display);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-weight:700}
+.rota td{padding:10px 6px;border-bottom:1px solid var(--line);color:var(--vellum)}
+.rota td:first-child{color:var(--muted)}
+.hn{font-weight:600}
+.hn[data-house=crimson]{color:#e06a76}
+.hn[data-house=azure]{color:#7aa9e4}
+.hn[data-house=emerald]{color:#57bd95}
+.stale{font-size:11px;color:var(--dim);margin-top:8px}
+
+/* ══════════════ LANDING ══════════════ */
+.gate{max-width:560px;margin:0 auto;padding:38px 20px 60px;text-align:center}
+.gate h1{font-family:var(--display);font-size:clamp(30px,8vw,42px);font-weight:900;letter-spacing:.03em;text-transform:uppercase;line-height:1.05;margin:18px 0 10px}
+.gate h1 em{font-style:normal;color:var(--gold)}
+.gate-sub{color:var(--muted);font-size:15px;max-width:34ch;margin:0 auto 32px}
+.doors{display:flex;flex-direction:column;gap:11px;text-align:left}
+.door{display:flex;align-items:center;gap:15px;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:16px;text-decoration:none;color:var(--vellum);transition:border-color .18s}
+.door[data-house=crimson]{border-left:3px solid #c8404f}
+.door[data-house=azure]{border-left:3px solid #4183d6}
+.door[data-house=emerald]{border-left:3px solid #2fa077}
+.door[data-house=gold]{border-left:3px solid var(--gold)}
+.door-name{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.door-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.door svg.arrow{margin-left:auto;color:var(--dim);width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.howto{text-align:left;margin-top:34px;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.howto ol{margin:10px 0 0 18px;color:var(--muted);font-size:13.5px;line-height:1.75}
+.howto li b{color:var(--vellum);font-weight:600}
+
+/* ══════════════ EDITOR ROWS ══════════════ */
+.edit-row{display:flex;align-items:center;gap:8px;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:10px 11px;margin-bottom:7px}
+.edit-tap{flex:1;min-width:0;display:flex;align-items:center;gap:11px;cursor:pointer}
+.edit-main{flex:1;min-width:0;display:block}
+.edit-name{display:block;font-size:14px;font-weight:500;line-height:1.3}
+.edit-sub{display:block;font-size:11px;color:var(--dim);margin-top:3px;line-height:1.4}
+.edit-tools{display:flex;gap:4px;flex:0 0 auto}
+.tool{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--ink3);color:var(--muted);font-size:13px;display:flex;align-items:center;justify-content:center;padding:0}
+.tool:disabled{opacity:.3}
+.tool:active{transform:scale(.94)}
+
+/* ══════════════ BOTTOM SHEET ══════════════ */
+.sheet-ov{position:fixed;inset:0;z-index:80;background:rgba(8,6,18,.72);backdrop-filter:blur(3px);
+  display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s}
+.sheet-ov.open{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:620px;background:var(--ink2);border:1px solid var(--line2);border-bottom:none;
+  border-radius:20px 20px 0 0;padding:10px 16px calc(22px + var(--sab));max-height:88vh;overflow-y:auto;
+  transform:translateY(14px);transition:transform .22s ease}
+.sheet-ov.open .sheet{transform:none}
+.sheet-grip{width:38px;height:4px;border-radius:3px;background:var(--line2);margin:0 auto 16px}
+.sheet-title{font-family:var(--display);font-size:14px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--vellum);margin-bottom:14px}
+.sel{width:100%;background:var(--ink3);border:1px solid var(--line2);border-radius:10px;color:var(--vellum);padding:11px 12px;font-size:15px;
+  appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.mismatch{background:#3a2410;border:1px solid #7a4a12;border-radius:var(--r);padding:13px 14px;margin-top:10px;font-size:12.5px;line-height:1.5;color:#f0c98a}
+
+/* ══════════════ LOCKED DAYS ══════════════ */
+.quest.shut{opacity:.42;border-style:dashed}
+.quest.shut.done{opacity:.5;border-style:solid}
+.check-shut{border-color:var(--faint);color:var(--dim);font-size:12px}
+.quest.shut:active{transform:none}
+
+/* ══════════════ PURSE ══════════════ */
+.purse-main{padding:17px}
+.purse-main .lbl,.money-card .lbl{font-family:var(--display);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.purse-main .val,.money-card .val{font-family:var(--display);font-size:34px;font-weight:700;line-height:1.05;margin-top:5px}
+.purse-note{font-size:12.5px;color:var(--muted);margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+.crest-stack{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:center;max-width:52%}
+.crest-stack .crest{width:23px;height:27px}
+.crest-more{font-family:var(--display);font-size:13px;font-weight:700;color:var(--gold);margin-left:3px}
+.crest-none .crest{opacity:.16}
+.money-card{margin-top:10px}
+.statline{display:flex;gap:8px;margin-top:10px}
+.statbit{flex:1;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 9px;text-align:center}
+.statbit b{display:block;font-family:var(--display);font-size:19px;font-weight:700;color:var(--vellum)}
+.statbit span{display:block;font-size:10px;color:var(--dim);margin-top:2px;letter-spacing:.03em}
+
+/* ══════════════ DAILY ROTATION GRID ══════════════ */
+.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.daycell{background:var(--ink3);border-radius:7px;padding:7px 2px;text-align:center}
+.dc-day{display:block;font-size:9px;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+.dc-kid{display:block;font-family:var(--display);font-size:13px;font-weight:700;margin-top:3px}
+.btn-danger{background:#4a1620;border-color:#7a2334;color:#f0a8b4}
+
+/* ══════════════ COLOUR & SYMBOL PICKER ══════════════ */
+.swatches{display:flex;flex-wrap:wrap;gap:9px}
+.swatch{width:38px;height:38px;border-radius:50%;border:2px solid transparent;background:var(--sw);
+  position:relative;padding:0;transition:transform .12s}
+.swatch:active{transform:scale(.92)}
+.swatch.on{border-color:var(--vellum);box-shadow:0 0 0 3px var(--ink2),0 0 0 4px var(--sw)}
+.swatch.on::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#12101b;font-size:15px;font-weight:700}
+.emblems{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.emblem{aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:var(--ink3);
+  font-size:18px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.emblem.on{border-color:var(--house);background:var(--house-soft);box-shadow:0 0 0 1px var(--house)}
+.emblem:active{transform:scale(.92)}
+@media (max-width:380px){.emblems{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="topbar">
+    <svg class="sigil" id="sigil" viewBox="0 0 240 292" aria-hidden="true">
+      <path d="M20,10 L220,10 L220,150 C220,205 175,245 120,272 C65,245 20,205 20,150 Z" fill="var(--house)" stroke="var(--gold)" stroke-width="12"/>
+    </svg>
+    <div class="grow">
+      <div class="topname" id="topname">Family Quest</div>
+      <div class="topweek" id="topweek"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="screen on" id="chart"></section>
+    <section class="screen" id="purse"></section>
+    <section class="screen" id="share"></section>
+    <section class="screen" id="grown"></section>
+  </main>
+</div>
+
+<nav class="tabbar">
+  <button class="tab on" data-go="chart">
+    <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.4-3.2 8.1-8 9-4.8-.9-8-4.6-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+    <span>Chart</span></button>
+  <button class="tab" data-go="purse">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h5M9.5 14h5"/></svg>
+    <span>Purse</span></button>
+  <button class="tab" data-go="share">
+    <svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7"/><path d="M12 3v13M8 7l4-4 4 4"/></svg>
+    <span>Share</span></button>
+  <button class="tab" data-go="grown">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2v.2a2 2 0 11-4 0v-.1A1.7 1.7 0 005 19.4l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 002.6 15H2.4a2 2 0 110-4h.1A1.7 1.7 0 004.6 9l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 009 4.6V4.4a2 2 0 114 0v.1A1.7 1.7 0 0015 6.6l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 001.2 2.9h.2a2 2 0 110 4h-.1z"/></svg>
+    <span>Grown-ups</span></button>
+</nav>
+
+<div class="sheet-ov" id="sheet-ov" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet"><div class="sheet-grip"></div><div id="sheet-body"></div></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="confetti" aria-hidden="true"></div>
+
+<script>
+"use strict";
+/* ═══════════════════════════════════════════════════════════════
+   FAMILY QUEST — shared engine
+   Used by every child page and by the parent hall.
+
+   Rotation model, straight from the paper charts:
+     · 3 fixed daily jobs everyone does, every day
+     · 3 rotating daily jobs, split across Mon–Wed / Thu–Fri / Sat–Sun
+     · 3 weekend extras, one of which each child sits out each week
+     · 2 shared Sunday jobs all three do together
+   Everything shifts one child to the right each week.
+   ═══════════════════════════════════════════════════════════════ */
+
+const SCHEMA = 1;
+
+/* Monday of the first paper chart. All rotation is measured from here. */
+const ANCHOR = "2026-07-13";
+
+const KIDS = [
+  { id: "child1", name: "Child 1", house: "crimson", series: "" },
+  { id: "child2", name: "Child 2", house: "azure",   series: "" },
+  { id: "child3", name: "Child 3", house: "emerald", series: "" },
+];
+
+/* House colours a child can pick from, and the emblems for the shield boss.
+   Both are stored per device in S.custom, so each phone keeps its own. */
+const HOUSE_COLOURS = [
+  { id: "crimson", name: "Crimson", hex: "#c8404f" },
+  { id: "azure",   name: "Azure",   hex: "#4183d6" },
+  { id: "emerald", name: "Emerald", hex: "#2fa077" },
+  { id: "violet",  name: "Violet",  hex: "#8b5cf6" },
+  { id: "amber",   name: "Amber",   hex: "#e08a2e" },
+  { id: "rose",    name: "Rose",    hex: "#e0577f" },
+  { id: "teal",    name: "Teal",    hex: "#2aa5b8" },
+  { id: "gold",    name: "Gold",    hex: "#d9a520" },
+];
+
+const EMBLEMS = ["🦁","🐉","🦅","🐺","🦊","🐻","⚔️","🏹","⚡","🔥","🌙","⭐","🍀","🛡️","👑","🌊"];
+
+const DEFAULT_EMBLEM = { child1: "🦁", child2: "🐉", child3: "🦅" };
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAY_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+/* The three day-blocks the rotating dailies are split across. */
+const BLOCKS = [[0, 1, 2], [3, 4], [5, 6]];
+
+/* ── the plan ────────────────────────────────────────────────
+   The job list itself is editable. What ships here is the default,
+   taken straight off the paper charts; a grown-up can change any of
+   it in the editor, and the result is stored as PLAN.
+
+   Because the sync codes are just a row of bits in plan order, every
+   device has to agree on the plan. Each plan therefore has a short
+   fingerprint that travels with the code, and the Hall says so when
+   two devices disagree.
+   ─────────────────────────────────────────────────────────── */
+
+const DEFAULT_PLAN = {
+  /* everyone, every day */
+  fixed: [
+    { id: "tidy",  icon: "🧸", name: "Tidy your space & pick up your things" },
+    { id: "weeds", icon: "🌿", name: "Outside tidy: pull 3 weeds" },
+    { id: "read",  icon: "📚", name: "Homework + read (60 mins per week)" },
+  ],
+  /* Two ways a job can rotate.
+       mode "daily" — a different child every single day. `start` is who has
+                      the Monday of week 0; it walks on a day at a time.
+       mode "block" — one child holds Mon–Wed, another Thu–Fri, another
+                      Sat–Sun. `base[b]` is who holds block b in week 0.
+     Either way the whole thing also shifts one child every Monday. */
+  rotating: [
+    { id: "dogbowl", icon: "🐕", name: "Fill the dog's food and water bowl", mode: "daily", start: 0 },
+    { id: "rocks",   icon: "🪨", name: "Clear rocks off the path", mode: "daily", start: 1 },
+    { id: "bedtime", icon: "🔒", name: "Bedtime check: blinds shut, doors locked", mode: "block", base: [2, 1, 0] },
+  ],
+  /* slots[i] = the day child i draws in week 0. null means they sit it out. */
+  extras: [
+    { id: "toys",       icon: "🧸", name: "Tidy the backyard toys",         slots: [4, 6, 5] },
+    { id: "bathroom",   icon: "🪞", name: "Wipe the bathroom sink & mirror", slots: [5, null, 6] },
+    { id: "dishwasher", icon: "🍽️", name: "Empty the dishwasher",           slots: [null, 6, 5] },
+  ],
+  /* all three, same day */
+  shared: [
+    { id: "dogpoo",  icon: "💩", name: "Pick up the dog poo", day: 6 },
+    { id: "pigcage", icon: "🐖", name: "Clean the pig's cage", day: 6 },
+  ],
+};
+
+const PLAN_KEY = "quest-plan-v1";
+let PLAN = loadPlan();
+
+function loadPlan() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PLAN_KEY));
+    if (raw && raw.fixed && raw.rotating && raw.extras && raw.shared) return raw;
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_PLAN));
+}
+function savePlan() {
+  try { localStorage.setItem(PLAN_KEY, JSON.stringify(PLAN)); return true; } catch (e) { return false; }
+}
+function resetPlan() {
+  PLAN = JSON.parse(JSON.stringify(DEFAULT_PLAN));
+  savePlan();
+}
+
+/* A short fingerprint of the plan. Anything that changes which jobs exist,
+   or who does them when, changes this. */
+function planHash() {
+  const canon = JSON.stringify([
+    PLAN.fixed.map(j => j.id),
+    PLAN.rotating.map(j => [j.id, j.mode || "block", j.mode === "daily" ? j.start : j.base]),
+    PLAN.extras.map(j => [j.id, j.slots]),
+    PLAN.shared.map(j => [j.id, j.day]),
+  ]);
+  let h = 5381;
+  for (let i = 0; i < canon.length; i++) h = ((h * 33) ^ canon.charCodeAt(i)) >>> 0;
+  return h.toString(36).slice(0, 4);
+}
+
+/* Every job in the plan, whatever section it's in. */
+function allJobs() {
+  return [...PLAN.fixed, ...PLAN.rotating, ...PLAN.extras, ...PLAN.shared];
+}
+
+const BONUS_TREATS = [
+  { id: "dessert",  icon: "🍪", name: "Choose dessert" },
+  { id: "gamenight", icon: "📱", name: "Choose family game night" },
+  { id: "movie",    icon: "🎬", name: "Pick the family movie at home" },
+  { id: "latenight", icon: "🌙", name: "Stay up 30 minutes later" },
+];
+
+const FAMILY_REWARDS = [
+  { id: "cinema",  icon: "🎬", name: "Family movie at the cinema" },
+  { id: "dinner",  icon: "🍕", name: "Choose family dinner" },
+  { id: "arcade",  icon: "🕹️", name: "Family arcade" },
+  { id: "airport", icon: "✈️", name: "Trip to the airport" },
+];
+
+const TREAT_COST = 2;
+const REWARD_COST = 4;
+
+/* A week seals at 90% of that child's assigned jobs — but 90% of ~33 jobs
+   leaves only 3 spare, and a single busy Sunday can be 7 or 9 of them. So a
+   week also seals on six of the seven day-plates being lit: one whole day
+   off is forgiven, a scattering of missed jobs is not. Whichever comes
+   first wins. */
+const SEAL_AT = 0.9;
+const SEAL_PLATES = 6;
+
+const MONEY_QUESTS = [
+  { id: "series",  amount: 5,  name: "Read a whole book and tell a grown-up about it", perKid: true },
+  { id: "bigbook", amount: 10, name: "Finish a big book (100+ pages)" },
+  { id: "summary", amount: 5,  name: "Write a short summary of a book you read" },
+  { id: "allweek", amount: 10, name: "Complete every job on the chart", auto: true },
+];
+
+/* ── dates ───────────────────────────────────────────────────── */
+
+function mondayOf(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const shift = (x.getDay() + 6) % 7;          // Sunday is 0 in JS; we want Monday first
+  x.setDate(x.getDate() - shift);
+  return x;
+}
+function ymd(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function parseYmd(s) {
+  const p = s.split("-").map(Number);
+  return new Date(p[0], p[1] - 1, p[2]);
+}
+function weekIndexOf(mondayStr) {
+  return Math.round((parseYmd(mondayStr) - parseYmd(ANCHOR)) / 604800000);
+}
+function mondayForWeek(w) {
+  const d = parseYmd(ANCHOR);
+  d.setDate(d.getDate() + w * 7);
+  return ymd(d);
+}
+function currentWeek() {
+  return weekIndexOf(ymd(mondayOf(new Date())));
+}
+function todayIndex() {
+  return (new Date().getDay() + 6) % 7;
+}
+function prettyWeek(w) {
+  const d = parseYmd(mondayForWeek(w));
+  const e = new Date(d); e.setDate(e.getDate() + 6);
+  const f = x => x.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  return f(d) + " – " + f(e);
+}
+
+/* ── the rotation ────────────────────────────────────────────── */
+
+function kidIndex(kidId) {
+  return KIDS.findIndex(k => k.id === kidId);
+}
+
+/* Every job this child is on the hook for in a given week.
+   Order is deterministic — the sync code depends on it. */
+function assignments(kidId, week) {
+  const i = kidIndex(kidId);
+  const out = [];
+
+  for (const job of PLAN.fixed)
+    for (let d = 0; d < 7; d++)
+      out.push({ key: job.id + ":" + d, job, day: d, kind: "daily" });
+
+  for (const job of PLAN.rotating) {
+    if (job.mode === "daily") {
+      for (let d = 0; d < 7; d++)
+        if (dailyOwner(job, week, d) === i)
+          out.push({ key: job.id + ":" + d, job, day: d, kind: "rotating" });
+    } else {
+      BLOCKS.forEach((block, b) => {
+        if ((job.base[b] + week) % 3 !== i) return;
+        for (const d of block) out.push({ key: job.id + ":" + d, job, day: d, kind: "rotating" });
+      });
+    }
+  }
+
+  for (const job of PLAN.extras) {
+    const day = job.slots[(i + week) % 3];
+    if (day === null || day === undefined) continue;   // this child's turn to sit out
+    out.push({ key: job.id + ":" + day, job, day, kind: "extra" });
+  }
+
+  for (const job of PLAN.shared)
+    out.push({ key: job.id + ":" + job.day, job, day: job.day, kind: "shared" });
+
+  out.sort((a, b) => a.day - b.day || a.key.localeCompare(b.key));
+  return out;
+}
+
+/* Which extra is this child skipping this week? Worth saying out loud. */
+function restingExtra(kidId, week) {
+  const i = kidIndex(kidId);
+  return PLAN.extras.find(job => job.slots[(i + week) % 3] === null) || null;
+}
+
+/* Which child owns a daily-rotating job on a given day. */
+function dailyOwner(job, week, day) {
+  return (job.start + day + week) % 3;
+}
+
+/* Who has each rotating job, for the roster tables. Daily jobs report seven
+   owners, block jobs report three. */
+function rosterFor(week) {
+  return PLAN.rotating.map(job => job.mode === "daily"
+    ? { job, daily: true, days: DAYS.map((label, d) => ({ label, kid: KIDS[dailyOwner(job, week, d)] })) }
+    : {
+        job, daily: false,
+        blocks: BLOCKS.map((block, b) => ({
+          label: b === 0 ? "Mon–Wed" : b === 1 ? "Thu–Fri" : "Sat–Sun",
+          kid: KIDS[(job.base[b] + week) % 3],
+        })),
+      });
+}
+
+/* ── what's tickable ─────────────────────────────────────────
+   A job can only be ticked on its own day. Future days are always shut;
+   earlier days in this week are shut too unless a grown-up has turned on
+   catching up. Past weeks are read-only. */
+
+function dayState(week, day, allowBackfill) {
+  if (week !== currentWeek()) return "closed";
+  const t = todayIndex();
+  if (day > t) return "future";
+  if (day < t) return allowBackfill ? "open" : "missed";
+  return "open";
+}
+
+/* ── store ───────────────────────────────────────────────────── */
+
+function blankState(kidId) {
+  return { v: SCHEMA, kid: kidId, weeks: {}, crests: 0, money: 0, ledger: [], applied: [] };
+}
+function blankWeek() {
+  return { ticks: {}, sealed: false, claimed: {} };
+}
+function keyFor(kidId) { return "quest-" + kidId + "-v1"; }
+
+function loadState(kidId) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(keyFor(kidId)));
+    if (raw && raw.v === SCHEMA) return Object.assign(blankState(kidId), raw);
+  } catch (e) { /* corrupt or empty — start clean */ }
+  return blankState(kidId);
+}
+
+/* Three dated snapshots, so a bad week or a mis-tap is always recoverable. */
+function snapshot(kidId) {
+  try {
+    const cur = localStorage.getItem(keyFor(kidId)) || "";
+    if (cur.length < 120) return;
+    const snapKey = keyFor(kidId) + "-snap";
+    const list = JSON.parse(localStorage.getItem(snapKey) || "[]");
+    const stamp = ymd(new Date());
+    if (list.length && list[list.length - 1].d === stamp) return;
+    list.push({ d: stamp, j: cur });
+    while (list.length > 3) list.shift();
+    localStorage.setItem(snapKey, JSON.stringify(list));
+  } catch (e) { /* storage full — the save below will report it */ }
+}
+
+function saveState(state) {
+  snapshot(state.kid);
+  try {
+    localStorage.setItem(keyFor(state.kid), JSON.stringify(state));
+    return true;
+  } catch (e) { return false; }
+}
+
+function weekOf(state, w) {
+  if (!state.weeks[w]) state.weeks[w] = blankWeek();
+  return state.weeks[w];
+}
+
+/* ── progress ────────────────────────────────────────────────── */
+
+function progress(state, kidId, week) {
+  const list = assignments(kidId, week);
+  const wk = state.weeks[week] || blankWeek();
+  const done = list.filter(a => wk.ticks[a.key]).length;
+
+  const plates = DAYS.map((_, d) => {
+    const forDay = list.filter(a => a.day === d);
+    return { day: d, total: forDay.length, done: forDay.filter(a => wk.ticks[a.key]).length };
+  });
+
+  return {
+    total: list.length,
+    done,
+    pct: list.length ? done / list.length : 0,
+    plates,
+    lit: plates.filter(p => p.total > 0 && p.done === p.total).length,
+    perfect: done === list.length && list.length > 0,
+    jobsToSeal: Math.max(0, Math.ceil(list.length * SEAL_AT) - done),
+    platesToSeal: Math.max(0, SEAL_PLATES - plates.filter(p => p.total > 0 && p.done === p.total).length),
+  };
+}
+
+/* Decree ids are remembered so a code can't be used twice. Keep the list
+   from growing without limit. */
+function rememberApplied(state, id) {
+  state.applied.push(id);
+  while (state.applied.length > 200) state.applied.shift();
+}
+
+function ledgerAdd(state, delta, note, kind) {
+  state.ledger.unshift({ t: Date.now(), d: delta, n: note, k: kind });
+  while (state.ledger.length > 120) state.ledger.pop();
+}
+
+/* Called after every tick. Seals the week the moment it crosses 90%. */
+function reconcile(state, kidId, week) {
+  const wk = weekOf(state, week);
+  const p = progress(state, kidId, week);
+  const events = [];
+
+  if (!wk.sealed && (p.pct >= SEAL_AT || p.lit >= SEAL_PLATES)) {
+    wk.sealed = true;
+    state.crests += 1;
+    ledgerAdd(state, 1, "Shield sealed — " + prettyWeek(week), "crest");
+    events.push("sealed");
+  }
+
+  if (p.perfect && !wk.claimed.allweek) {
+    wk.claimed.allweek = true;
+    const q = MONEY_QUESTS.find(x => x.id === "allweek");
+    state.money += q.amount;
+    ledgerAdd(state, q.amount, q.name, "money");
+    events.push("perfect");
+  }
+
+  return events;
+}
+
+/* ── sync codes ──────────────────────────────────────────────── */
+/* A whole week compressed to something short enough to text.
+   Shape: CQ1.<kid>.<week>.<ticks in base36>.<crests>.<dollars>.<check> */
+
+function encodeCode(state, kidId, week) {
+  const list = assignments(kidId, week);
+  const wk = state.weeks[week] || blankWeek();
+  let bits = "";
+  for (const a of list) bits += wk.ticks[a.key] ? "1" : "0";
+
+  let packed = "";
+  for (let i = 0; i < bits.length; i += 5)
+    packed += parseInt(bits.slice(i, i + 5).padEnd(5, "0"), 2).toString(32);
+
+  const parts = ["CQ2", kidIndex(kidId), week, packed, state.crests, Math.round(state.money), planHash()];
+  return parts.join(".") + "." + checksum(parts.join("."));
+}
+
+function decodeCode(code) {
+  const raw = String(code).trim().replace(/\s+/g, "");
+  const parts = raw.split(".");
+  if (parts.length !== 8 || parts[0] !== "CQ2") throw new Error("That doesn't look like a quest code.");
+  if (checksum(parts.slice(0, 7).join(".")) !== parts[7]) throw new Error("That code is missing a character or two — ask for it again.");
+
+  const kid = KIDS[Number(parts[1])];
+  if (!kid) throw new Error("That code names a child this app doesn't know.");
+  const week = Number(parts[2]);
+  const theirHash = parts[6];
+
+  /* If their chore list differs from ours the bits mean different jobs,
+     so report the totals but don't pretend to know which ones. */
+  const sameList = theirHash === planHash();
+  const list = sameList ? assignments(kid.id, week) : [];
+
+  let bits = "";
+  for (const ch of parts[3]) bits += parseInt(ch, 32).toString(2).padStart(5, "0");
+
+  const ticks = {};
+  if (sameList) list.forEach((a, i) => { if (bits[i] === "1") ticks[a.key] = 1; });
+
+  const done = sameList ? Object.keys(ticks).length : bits.split("").filter(b => b === "1").length;
+  const total = sameList ? list.length : bits.replace(/0+$/, "").length;
+
+  return { kid, week, ticks, crests: Number(parts[4]), money: Number(parts[5]),
+           total, done, sameList, theirHash };
+}
+
+/* A grown-up's adjustment, sent back the other way.
+   Shape: CQD.<kid>.<crest delta>.<dollar delta>.<id>.<check> */
+
+function encodeDecree(kidId, crestDelta, moneyDelta) {
+  const id = Math.random().toString(36).slice(2, 7);
+  const parts = ["CQD", kidIndex(kidId), crestDelta, moneyDelta, id];
+  return parts.join(".") + "." + checksum(parts.join("."));
+}
+
+function decodeDecree(code) {
+  const parts = String(code).trim().replace(/\s+/g, "").split(".");
+  if (parts.length !== 6 || parts[0] !== "CQD") throw new Error("That isn't a grown-up code.");
+  if (checksum(parts.slice(0, 5).join(".")) !== parts[5]) throw new Error("That code is missing a character or two.");
+  const kid = KIDS[Number(parts[1])];
+  if (!kid) throw new Error("That code names a child this app doesn't know.");
+  return { kid, crests: Number(parts[2]), money: Number(parts[3]), id: parts[4] };
+}
+
+function checksum(s) {
+  let h = 7;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1296;
+  return h.toString(36).padStart(2, "0");
+}
+
+/* ── plan codes ──────────────────────────────────────────────
+   Longer than a week code because they carry the whole chore list.
+   Used to put every device back in step after an edit. */
+
+function encodePlan() {
+  /* Packed as bare arrays rather than objects — the key names would be
+     two thirds of the code otherwise. */
+  const compact = [
+    PLAN.fixed.map(j => [j.id, j.icon, j.name]),
+    PLAN.rotating.map(j => [j.id, j.icon, j.name, j.mode || "block", j.mode === "daily" ? j.start : j.base]),
+    PLAN.extras.map(j => [j.id, j.icon, j.name, j.slots]),
+    PLAN.shared.map(j => [j.id, j.icon, j.name, j.day]),
+  ];
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(compact))))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return "CQP." + planHash() + "." + b64;
+}
+
+function decodePlan(code) {
+  const raw = String(code).trim().replace(/\s+/g, "");
+  if (!raw.startsWith("CQP.")) throw new Error("That isn't a chore-list code.");
+  const parts = raw.split(".");
+  if (parts.length !== 3) throw new Error("That chore-list code looks incomplete.");
+
+  let c;
+  try {
+    const b64 = parts[2].replace(/-/g, "+").replace(/_/g, "/");
+    c = JSON.parse(decodeURIComponent(escape(atob(b64))));
+  } catch (e) { throw new Error("That chore-list code couldn't be read."); }
+  if (!Array.isArray(c) || c.length !== 4) throw new Error("That chore-list code is missing some jobs.");
+
+  const plan = {
+    fixed:    c[0].map(a => ({ id: a[0], icon: a[1], name: a[2] })),
+    rotating: c[1].map(a => a[3] === "daily"
+      ? { id: a[0], icon: a[1], name: a[2], mode: "daily", start: a[4] }
+      : { id: a[0], icon: a[1], name: a[2], mode: "block", base: a[4] }),
+    extras:   c[2].map(a => ({ id: a[0], icon: a[1], name: a[2], slots: a[3] })),
+    shared:   c[3].map(a => ({ id: a[0], icon: a[1], name: a[2], day: a[3] })),
+  };
+  for (const j of plan.rotating) {
+    const ok = j.mode === "daily" ? Number.isInteger(j.start) : (Array.isArray(j.base) && j.base.length === 3);
+    if (!ok) throw new Error("A rotating job in that code is set up wrongly.");
+  }
+  for (const j of plan.extras)
+    if (!Array.isArray(j.slots) || j.slots.length !== 3) throw new Error("A weekend extra in that code is set up wrongly.");
+  return plan;
+}
+
+/* ── misc ────────────────────────────────────────────────────── */
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function haptic(ms) { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
+
+"use strict";
+/* ═══════════════════════════════════════════════════════════════
+   FAMILY QUEST — child app
+   Each child page names its child with a data-kid attribute on <body>.
+   Everything lives in this browser. Nothing leaves the device
+   except the short code you choose to share.
+   ═══════════════════════════════════════════════════════════════ */
+
+const WHOAMI = "quest-whoami";
+let KID = null;
+let S = null;
+let WEEK = currentWeek();
+let SCREEN = "chart";
+let justSealed = false;
+let VIEWING_PAST = false;
+
+/* A page can name its child (child1.html), or the app can ask once and
+   remember the answer (index.html). Both end up in the same place. */
+function resolveKid() {
+  const preset = document.body.dataset.kid;
+  if (preset) return KIDS.find(k => k.id === preset) || null;
+  let saved = null;
+  try { saved = localStorage.getItem(WHOAMI); } catch (e) {}
+  return KIDS.find(k => k.id === saved) || null;
+}
+
+const $ = id => document.getElementById(id);
+
+/* Names and icons a grown-up has changed on this device. */
+function label(job) {
+  const o = (S.custom && S.custom.jobs && S.custom.jobs[job.id]) || {};
+  return { name: o.name || job.name, icon: o.icon || job.icon };
+}
+function kidName() {
+  return (S.custom && S.custom.name) || KID.name;
+}
+function kidSeries() {
+  return (S.custom && S.custom.series) || KID.series;
+}
+function houseId() {
+  return (S.custom && S.custom.colour) || KID.house;
+}
+function houseHex() {
+  const h = HOUSE_COLOURS.find(c => c.id === houseId());
+  return h ? h.hex : "#c8404f";
+}
+function emblem() {
+  return (S.custom && S.custom.emblem) || DEFAULT_EMBLEM[KID.id] || "🛡️";
+}
+
+/* Inline custom properties beat the stylesheet's preset houses, so any
+   colour works, not just the three that shipped. */
+function applyHouse() {
+  const hex = houseHex();
+  document.body.dataset.house = houseId();
+  document.body.style.setProperty("--house", hex);
+  document.body.style.setProperty("--house-soft", hex + "26");
+  document.body.style.setProperty("--house-line", hex + "66");
+  const sig = $("sigil");
+  if (sig) sig.innerHTML = `<path d="${SHIELD_PATH}" fill="var(--house)" stroke="var(--gold)" stroke-width="12"/>
+    <text x="120" y="150" text-anchor="middle" dominant-baseline="central" font-size="112">${esc(emblem())}</text>`;
+}
+
+/* ── shield ─────────────────────────────────────────────────── */
+
+const PLATE_GEO = [
+  { x: 20,    y: 10,  w: 66.7, h: 88,  cx: 53.4,  cy: 60 },
+  { x: 86.7,  y: 10,  w: 66.6, h: 88,  cx: 120,   cy: 60 },
+  { x: 153.3, y: 10,  w: 66.7, h: 88,  cx: 186.6, cy: 60 },
+  { x: 20,    y: 98,  w: 100,  h: 78,  cx: 70,    cy: 141 },
+  { x: 120,   y: 98,  w: 100,  h: 78,  cx: 170,   cy: 141 },
+  { x: 20,    y: 176, w: 100,  h: 110, cx: 72,    cy: 208 },
+  { x: 120,   y: 176, w: 100,  h: 110, cx: 168,   cy: 208 },
+];
+const SHIELD_PATH = "M20,10 L220,10 L220,150 C220,205 175,245 120,272 C65,245 20,205 20,150 Z";
+
+function shieldSvg(p, sealed) {
+  let plates = "", labels = "";
+  PLATE_GEO.forEach((g, d) => {
+    const st = p.plates[d];
+    const cls = st.total === 0 ? "plate-off" : st.done === st.total ? "plate-on" : st.done > 0 ? "plate-part" : "plate-off";
+    plates += `<rect class="plate ${cls}" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"/>`
+            + `<rect class="plate-edge" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"/>`;
+    labels += `<text class="plate-day${cls === "plate-on" ? "" : " off"}" x="${g.cx}" y="${g.cy}" `
+            + `text-anchor="middle" dominant-baseline="middle">${DAYS[d].toUpperCase()}</text>`;
+  });
+  return `<svg class="shield-svg" viewBox="0 0 240 292" xmlns="http://www.w3.org/2000/svg" role="img"
+    aria-label="Shield, ${p.lit} of 7 days complete">
+    <defs><clipPath id="sh"><path d="${SHIELD_PATH}"/></clipPath></defs>
+    <g clip-path="url(#sh)">${plates}</g>
+    ${labels}
+    <circle cx="120" cy="243" r="27" fill="#141126" stroke="${sealed ? "var(--gold)" : "var(--line2)"}" stroke-width="3"/>
+    <text x="120" y="245" text-anchor="middle" dominant-baseline="central" font-size="30">${esc(emblem())}</text>
+    <path class="shield-frame" d="${SHIELD_PATH}"/>
+  </svg>`;
+}
+
+const CREST_SVG = `<svg class="crest" viewBox="0 0 240 292"><path d="${SHIELD_PATH}" fill="var(--gold)" stroke="#1a1405" stroke-width="10"/></svg>`;
+const CREST_MINI = `<svg viewBox="0 0 240 292"><path d="${SHIELD_PATH}" fill="currentColor"/></svg>`;
+
+/* ── chart screen ───────────────────────────────────────────── */
+
+function backfillOn() { return !!(S.prefs && S.prefs.backfill); }
+
+/* Every write goes through here. A failed save means the phone's storage is
+   full or blocked — the app would otherwise look like it worked and lose the
+   tick the moment the page closes. */
+function persist() {
+  if (saveState(S)) return true;
+  toast("Couldn't save — this phone's storage is full. Nothing since your last save is being kept.");
+  haptic(60);
+  return false;
+}
+
+function questRow(a, done) {
+  const l = label(a.job);
+  const st = dayState(WEEK, a.day, backfillOn());
+  const shut = st !== "open";
+  const tag = a.kind === "rotating" ? `<span class="quest-tag rot">Your turn today</span>`
+            : a.kind === "extra" ? `<span class="quest-tag rot">Weekend extra</span>`
+            : a.kind === "shared" ? `<span class="quest-tag shared">All three of you</span>` : "";
+  const mark = done ? "✓" : st === "future" ? "🔒" : st === "missed" ? "–" : "";
+  return `<button class="quest${done ? " done" : ""}${shut ? " shut" : ""}" data-key="${a.key}"
+      data-day="${a.day}" aria-pressed="${done}"${shut && !done ? ` aria-disabled="true"` : ""}>
+    <span class="quest-icon">${l.icon}</span>
+    <span class="quest-main"><span class="quest-name">${esc(l.name)}</span>${tag}</span>
+    <span class="check${shut ? " check-shut" : ""}" aria-hidden="true">${mark}</span>
+  </button>`;
+}
+
+function renderChart() {
+  const list = assignments(KID.id, WEEK);
+  const wk = weekOf(S, WEEK);
+  const p = progress(S, KID.id, WEEK);
+  const today = todayIndex();
+  const isThisWeek = WEEK === currentWeek();
+
+  let caption;
+  if (wk.sealed) caption = `<span class="shield-caption sealed-txt">✦ Sealed · 1 crest earned ✦</span>`;
+  else if (p.lit === 0) caption = `<span class="shield-caption">No plates lit yet · light ${SEAL_PLATES} days to seal it</span>`;
+  else {
+    const near = p.platesToSeal <= p.jobsToSeal
+      ? `${p.platesToSeal} more full day${p.platesToSeal === 1 ? "" : "s"} seals it`
+      : `${p.jobsToSeal} more job${p.jobsToSeal === 1 ? "" : "s"} seals it`;
+    caption = `<span class="shield-caption"><b>${p.lit}</b> of 7 plates lit · ${near}</span>`;
+  }
+
+  let html = `<div class="shield-stage${justSealed ? " just-sealed" : ""}${wk.sealed ? " sealed" : ""}">
+      ${shieldSvg(p, wk.sealed)}${caption}
+    </div>`;
+
+  /* Today first — it's what anyone opening this in the evening actually wants. */
+  if (isThisWeek) {
+    const forToday = list.filter(a => a.day === today);
+    const leftToday = forToday.filter(a => !wk.ticks[a.key]);
+    html += `<div class="sec">${DAY_LONG[today]}</div>`;
+    if (!leftToday.length) {
+      html += `<div class="empty" style="padding:22px 16px"><span class="eyebrow">Today is done</span>
+        ${p.lit === 7 ? "The whole shield is lit." : "Nothing left until tomorrow."}</div>`;
+    } else {
+      for (const a of leftToday) html += questRow(a, false);
+    }
+  }
+
+  const resting = restingExtra(KID.id, WEEK);
+  if (resting) {
+    const l = label(resting);
+    html += `<div class="sec">Sitting out this week</div>
+      <div class="resting"><span class="quest-icon">${l.icon}</span>
+      <span class="resting-txt"><b>${esc(l.name)}</b> — someone else has it this week. It comes back to you next time.</span></div>`;
+  }
+
+  html += `<div class="sec">The whole week</div>`;
+
+  DAYS.forEach((d, di) => {
+    const forDay = list.filter(a => a.day === di);
+    if (!forDay.length) return;
+    const doneCount = forDay.filter(a => wk.ticks[a.key]).length;
+    const isToday = isThisWeek && di === today;
+    html += `<div class="daygrp${isToday ? " is-today" : ""}">
+      <div class="daygrp-hd">
+        <span class="daygrp-name">${DAY_LONG[di]}</span>
+        ${isToday ? `<span class="pill-today">Today</span>` : ""}
+        <span class="rule"></span>
+        <span class="daygrp-count">${doneCount}/${forDay.length}</span>
+      </div>`;
+    for (const a of forDay) html += questRow(a, !!wk.ticks[a.key]);
+    html += `</div>`;
+  });
+
+  $("chart").innerHTML = html;
+  justSealed = false;
+
+  $("chart").querySelectorAll(".quest").forEach(b =>
+    b.addEventListener("click", () => tick(b.dataset.key, Number(b.dataset.day))));
+}
+
+function tick(key, day) {
+  const st = dayState(WEEK, day, backfillOn());
+  if (st !== "open") {
+    toast(st === "future" ? DAY_LONG[day] + " isn't here yet"
+        : st === "missed" ? DAY_LONG[day] + " is closed — a grown-up can allow catching up"
+        : "That week is finished and can't be changed");
+    haptic(8);
+    return;
+  }
+  const wk = weekOf(S, WEEK);
+
+  /* Tap toggles, both ways. No confirmation — a mis-tap should cost one tap. */
+  if (wk.ticks[key]) {
+    delete wk.ticks[key];
+    persist();
+    haptic(12);
+    renderChart();
+    renderPurse();
+    return;
+  }
+
+  wk.ticks[key] = 1;
+  const events = reconcile(S, KID.id, WEEK);
+  persist();
+  haptic(events.length ? 40 : 15);
+  if (events.includes("sealed")) {
+    justSealed = true;
+    confetti();
+    toast("Shield sealed — 1 crest is yours", true);
+  } else if (events.includes("perfect")) {
+    confetti();
+    toast("Every single job done — $10 added", true);
+  }
+  renderChart();
+  renderPurse();
+}
+
+/* ── purse screen ───────────────────────────────────────────── */
+
+function streak() {
+  let n = 0;
+  for (let w = currentWeek(); w >= weekIndexOf(ANCHOR); w--) {
+    const wk = S.weeks[w];
+    if (wk && wk.sealed) n++;
+    else if (w !== currentWeek()) break;
+  }
+  return n;
+}
+
+function renderPurse() {
+  const pastWeek = WEEK !== currentWeek();
+  const sealedTotal = Object.values(S.weeks).filter(w => w.sealed).length;
+  const st = streak();
+  const toTreat = Math.max(0, TREAT_COST - S.crests);
+  const toReward = Math.max(0, REWARD_COST - S.crests);
+
+  /* The crest purse. Crests are the thing being spent, so they get the room. */
+  let html = `<div class="card purse-main">
+    <div class="spread">
+      <div>
+        <span class="lbl">Crests to spend</span>
+        <div class="val gold">${S.crests}</div>
+      </div>
+      <div class="crest-stack">${S.crests
+        ? Array.from({ length: Math.min(S.crests, 8) }, () => CREST_SVG).join("") +
+          (S.crests > 8 ? `<span class="crest-more">+${S.crests - 8}</span>` : "")
+        : `<span class="crest-none">${CREST_SVG}</span>`}</div>
+    </div>
+    <div class="purse-note">${
+      S.crests >= REWARD_COST ? "Enough for a family reward, or two bonus treats."
+      : S.crests >= TREAT_COST ? `Enough for a bonus treat. ${toReward} more for a family reward.`
+      : S.crests === 0 ? "Seal a shield to earn your first one."
+      : `${toTreat} more for a bonus treat.`}</div>
+  </div>`;
+
+  /* Money is a separate thing entirely, so it gets its own card. */
+  html += `<div class="card money-card">
+    <div class="spread">
+      <div><span class="lbl">Money owed to you</span>
+        <div class="val pos">$${S.money}</div></div>
+      <button class="btn btn-sm btn-ghost" id="howMoney">Where from?</button>
+    </div>
+  </div>`;
+
+  html += `<div class="statline">
+    <div class="statbit"><b>${p_lit()}</b><span>plates lit</span></div>
+    <div class="statbit"><b>${sealedTotal}</b><span>shield${sealedTotal === 1 ? "" : "s"} sealed</span></div>
+    <div class="statbit"><b>${st}</b><span>week streak</span></div>
+  </div>`;
+
+  html += `<div class="sec">Bonus treats · ${TREAT_COST} crests</div><div class="shop">`;
+  for (const r of BONUS_TREATS) html += buyRow(r, TREAT_COST);
+  html += `</div><div class="sec">Family rewards · ${REWARD_COST} crests</div><div class="shop">`;
+  for (const r of FAMILY_REWARDS) html += buyRow(r, REWARD_COST);
+  html += `</div>`;
+
+  html += `<div class="sec">Money quests</div>
+    <div class="tiny" style="margin-bottom:12px">${pastWeek
+      ? "You're looking at " + prettyWeek(WEEK) + ". That week is finished, so these can't be changed."
+      : "Each one can be earned once a week."}</div>`;
+  const wk = weekOf(S, WEEK);
+  for (const q of MONEY_QUESTS) {
+    const name = q.perKid && kidSeries() ? `${q.name} — ${esc(kidSeries())}` : q.name;
+    const claimed = !!wk.claimed[q.id];
+    html += `<div class="mq${claimed ? " claimed" : ""}">
+      <div class="mq-main"><div class="mq-name">${esc(name)}</div>
+        ${q.auto ? `<div class="tiny">Adds itself when the chart is finished</div>` : ""}</div>
+      <div class="mq-amt">$${q.amount}</div>
+      ${q.auto ? "" : `<button class="btn btn-sm ${claimed ? "btn-ghost" : "btn-house"}" data-mq="${q.id}"
+        ${pastWeek ? "disabled" : ""}>${claimed ? "Undo" : "Claim"}</button>`}
+    </div>`;
+  }
+
+  html += `<div class="sec">History</div>`;
+  if (!S.ledger.length) {
+    html += `<div class="empty"><span class="eyebrow">Nothing yet</span>Seal your first shield and it will show up here.</div>`;
+  } else {
+    html += `<div class="card">` + S.ledger.slice(0, 30).map(e => `
+      <div class="led"><div><div class="led-n">${esc(e.n)}</div>
+        <div class="led-t">${new Date(e.t).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</div></div>
+        <div class="led-d ${e.d >= 0 ? "up" : "down"}">${e.k === "money" ? (e.d >= 0 ? "+$" + e.d : "-$" + Math.abs(e.d))
+          : (e.d >= 0 ? "+" + e.d : e.d) + " crest" + (Math.abs(e.d) === 1 ? "" : "s")}</div></div>`).join("") + `</div>`;
+  }
+
+  $("purse").innerHTML = html;
+  $("purse").querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", () => spend(b.dataset.buy, +b.dataset.cost)));
+  $("purse").querySelectorAll("[data-mq]").forEach(b => b.addEventListener("click", () => claimMoney(b.dataset.mq)));
+  $("howMoney").addEventListener("click", () => {
+    const earned = S.ledger.filter(e => e.k === "money");
+    openSheet(`<div class="sheet-title">Money owed</div>` + (earned.length
+      ? `<div class="card">` + earned.slice(0, 20).map(e => `<div class="led"><div class="led-n">${esc(e.n)}</div>
+          <div class="led-d ${e.d >= 0 ? "up" : "down"}">${e.d >= 0 ? "+$" + e.d : "-$" + Math.abs(e.d)}</div></div>`).join("") + `</div>`
+      : `<div class="tiny">Nothing yet. Claim a money quest below, or finish every job on the chart for $10.</div>`) +
+      `<button class="btn btn-ghost btn-full" style="margin-top:12px" onclick="closeSheet()">Done</button>`);
+  });
+}
+
+function p_lit() { return progress(S, KID.id, WEEK).lit; }
+
+function buyRow(r, cost) {
+  const ok = S.crests >= cost;
+  return `<button class="buy" data-buy="${r.id}" data-cost="${cost}" ${ok ? "" : "disabled"}>
+    <span class="quest-icon">${r.icon}</span><span class="buy-name">${esc(r.name)}</span>
+    <span class="cost">${cost} ${CREST_MINI}</span></button>`;
+}
+
+function spend(id, cost) {
+  const r = [...BONUS_TREATS, ...FAMILY_REWARDS].find(x => x.id === id);
+  if (!r || S.crests < cost) return;
+  ask({
+    title: "Spend " + cost + " crests?",
+    body: r.name + ". You'd have " + (S.crests - cost) + " left.",
+    action: "Spend them",
+    onYes: () => {
+      S.crests -= cost;
+      ledgerAdd(S, -cost, "Spent on " + r.name, "crest");
+      persist();
+      haptic(30);
+      toast(r.name + " — claim it with a grown-up", true);
+      renderPurse();
+    },
+  });
+}
+
+function claimMoney(id) {
+  const q = MONEY_QUESTS.find(x => x.id === id);
+  const wk = weekOf(S, WEEK);
+  if (wk.claimed[id]) {
+    ask({
+      title: "Take this back off?",
+      body: q.name + " — $" + q.amount + " comes back off what you're owed.",
+      action: "Take it back",
+      onYes: () => {
+        delete wk.claimed[id];
+        S.money -= q.amount;
+        ledgerAdd(S, -q.amount, "Undid " + q.name, "money");
+        persist();
+        haptic(15);
+        renderPurse();
+        toast("Taken back off");
+      },
+    });
+    return;
+  }
+
+  wk.claimed[id] = 1;
+  S.money += q.amount;
+  ledgerAdd(S, q.amount, q.name, "money");
+  persist();
+  haptic(25);
+  toast("$" + q.amount + " added", true);
+  renderPurse();
+}
+
+/* ── share screen ───────────────────────────────────────────── */
+
+function renderShare() {
+  const code = encodeCode(S, KID.id, WEEK);
+  $("share").innerHTML = `
+    <div class="sec">Your code</div>
+    <div class="tiny" style="margin-bottom:11px">This is your week, squeezed into one line. Send it to a grown-up whenever they ask.</div>
+    <div class="code-out" id="code">${code}</div>
+    <div class="row" style="margin-top:11px">
+      <button class="btn btn-house btn-full" id="copy">Copy code</button>
+      <button class="btn btn-ghost" id="sendit">Send</button>
+    </div>
+
+    <div class="sec">A grown-up gave you a code</div>
+    <div class="tiny" style="margin-bottom:11px">Paste it here to add or take away crests and dollars.</div>
+    <textarea id="decree" placeholder="CQD.0.1.5.abcde.7x"></textarea>
+    <button class="btn btn-gold btn-full" style="margin-top:9px" id="applydec">Apply the code</button>
+
+    <div class="sec">Anything else</div>
+    <div class="card">
+      <div class="spread"><div><div class="led-n">Restore an earlier day</div>
+        <div class="tiny">Puts everything back to how it was on a previous day.</div></div>
+        <button class="btn btn-sm btn-ghost" id="restore">Restore</button></div>
+    </div>`;
+
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(code); toast("Code copied"); }
+    catch (e) { window.getSelection().selectAllChildren($("code")); toast("Copy it from the box above"); }
+  });
+  $("sendit").addEventListener("click", () => {
+    if (navigator.share) navigator.share({ text: kidName() + "'s quest code: " + code }).catch(() => {});
+    else toast("Sharing isn't available here — copy the code instead");
+  });
+  $("applydec").addEventListener("click", applyDecree);
+  $("restore").addEventListener("click", restorePrompt);
+}
+
+function applyDecree() {
+  const raw = $("decree").value;
+  if (!raw.trim()) { toast("Paste the code first"); return; }
+  let d;
+  try { d = decodeDecree(raw); } catch (e) { toast(e.message); return; }
+  if (d.kid.id !== KID.id) { toast("That code is for " + d.kid.name + ", not you"); return; }
+  if (S.applied.includes(d.id)) { toast("That code has already been used"); return; }
+
+  rememberApplied(S, d.id);
+  if (d.crests) {
+    S.crests = Math.max(0, S.crests + d.crests);
+    ledgerAdd(S, d.crests, d.crests > 0 ? "A grown-up added crests" : "A grown-up took crests", "crest");
+  }
+  if (d.money) {
+    S.money += d.money;
+    ledgerAdd(S, d.money, d.money > 0 ? "A grown-up added money" : "Money paid out", "money");
+  }
+  persist();
+  $("decree").value = "";
+  toast("Applied", true);
+  renderPurse();
+  renderShare();
+}
+
+function restorePrompt() {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(keyFor(KID.id) + "-snap") || "[]"); } catch (e) {}
+  if (!list.length) { toast("There's nothing saved to go back to yet"); return; }
+
+  openSheet(`<div class="sheet-title">Go back to an earlier day</div>
+    <div class="tiny" style="margin-bottom:14px">Anything ticked since then is replaced.</div>
+    ${list.map((snap, i) => `<button class="btn btn-full" style="margin-bottom:8px" data-snap="${i}">${esc(snap.d)}</button>`).join("")}
+    <button class="btn btn-ghost btn-full" style="margin-top:6px" id="ask-no">Cancel</button>`);
+
+  $("sheet-body").querySelectorAll("[data-snap]").forEach(b => b.addEventListener("click", () => {
+    const snap = list[Number(b.dataset.snap)];
+    try {
+      S = Object.assign(blankState(KID.id), JSON.parse(snap.j));
+      localStorage.setItem(keyFor(KID.id), JSON.stringify(S));
+      closeSheet();
+      renderAll();
+      toast("Back to " + snap.d, true);
+    } catch (e) { toast("That save is unreadable"); }
+  }));
+  $("ask-no").addEventListener("click", closeSheet);
+}
+
+/* ── sheet ──────────────────────────────────────────────────── */
+
+function openSheet(html) {
+  $("sheet-body").innerHTML = html;
+  $("sheet-ov").classList.add("open");
+}
+function closeSheet() {
+  $("sheet-ov").classList.remove("open");
+  /* Drop the old contents so nothing stale can be re-triggered. */
+  setTimeout(() => { if (!$("sheet-ov").classList.contains("open")) $("sheet-body").innerHTML = ""; }, 240);
+}
+
+/* Native confirm() is unreliable in an installed app — browsers suppress
+   dialogs in standalone mode and after a few in a row, and a suppressed
+   confirm returns false, so the action silently does nothing. Everything
+   destructive asks with a sheet instead. */
+function ask(o) {
+  openSheet(`<div class="sheet-title">${esc(o.title)}</div>
+    ${o.body ? `<div class="tiny" style="margin-bottom:16px">${esc(o.body)}</div>` : ""}
+    <button class="btn btn-full ${o.danger ? "btn-danger" : "btn-gold"}" id="ask-yes">${esc(o.action || "Yes")}</button>
+    <button class="btn btn-ghost btn-full" style="margin-top:8px" id="ask-no">Cancel</button>`);
+  $("ask-yes").addEventListener("click", () => { closeSheet(); o.onYes(); });
+  $("ask-no").addEventListener("click", closeSheet);
+}
+
+/* ── grown-ups screen ───────────────────────────────────────── */
+
+const SECTIONS = [
+  { key: "fixed",    title: "Every day, everyone",  hint: "No rotation — all three do these, all seven days." },
+  { key: "rotating", title: "Rotating jobs",        hint: "Split across Mon–Wed, Thu–Fri and Sat–Sun. Shifts one child every Monday." },
+  { key: "extras",   title: "Weekend extras",       hint: "One day each. Set a child to “sits out” to give them a rest turn." },
+  { key: "shared",   title: "All three together",   hint: "Everyone does these on the same day." },
+];
+
+function jobSummary(section, job) {
+  if (section === "fixed") return "Every day";
+  if (section === "rotating")
+    return job.mode === "daily"
+      ? "Changes daily · " + DAYS.map((d, n) => d + " " + KIDS[dailyOwner(job, WEEK, n)].name.replace("Child ", "")).join("  ")
+      : BLOCKS.map((b, i) => blockLabel(i) + " " + KIDS[job.base[i]].name).join(" · ");
+  if (section === "extras")
+    return KIDS.map((k, i) => k.name + " " + (job.slots[i] === null || job.slots[i] === undefined ? "sits out" : DAYS[job.slots[i]])).join(" · ");
+  return DAY_LONG[job.day];
+}
+function blockLabel(i) { return ["Mon–Wed", "Thu–Fri", "Sat–Sun"][i]; }
+
+function renderGrown() {
+  S.custom = S.custom || {};
+
+  let html = `<div class="sec">This child</div>
+    <div class="card">
+      <div class="tiny" style="margin-bottom:6px">Name</div>
+      <input type="text" id="cName" value="${esc(kidName())}">
+      <div class="tiny" style="margin:12px 0 6px">Book series for the $5 reading quest</div>
+      <input type="text" id="cSeries" value="${esc(kidSeries())}" placeholder="leave empty if none">
+      <button class="btn btn-gold btn-full" style="margin-top:12px" id="saveWho">Save</button>
+    </div>
+
+    <div class="sec">Colour and symbol</div>
+    <div class="tiny" style="margin-bottom:11px">Changes the whole app and the boss on your shield. Takes effect as you tap.</div>
+    <div class="card" id="gPick">${pickerHtml()}</div>`;
+
+  /* the editor */
+  for (const sec of SECTIONS) {
+    const jobs = PLAN[sec.key];
+    html += `<div class="sec">${sec.title}</div>
+      <div class="tiny" style="margin-bottom:11px">${sec.hint}</div>`;
+
+    if (!jobs.length) html += `<div class="tiny" style="padding:6px 0 10px;color:var(--faint)">Nothing here yet.</div>`;
+
+    jobs.forEach((job, i) => {
+      const l = label(job);
+      html += `<div class="edit-row">
+        <div class="edit-tap" onclick="editJob('${sec.key}',${i})">
+          <span class="quest-icon">${l.icon}</span>
+          <span class="edit-main"><span class="edit-name">${esc(l.name)}</span>
+            <span class="edit-sub">${esc(jobSummary(sec.key, job))}</span></span>
+        </div>
+        <div class="edit-tools">
+          <button class="tool" onclick="moveJob('${sec.key}',${i},-1)" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button class="tool" onclick="moveJob('${sec.key}',${i},1)" aria-label="Move down" ${i === jobs.length - 1 ? "disabled" : ""}>↓</button>
+          <button class="tool" onclick="delJob('${sec.key}',${i})" aria-label="Remove">✕</button>
+        </div></div>`;
+    });
+
+    html += `<button class="btn btn-full btn-sm" style="margin-top:4px" onclick="editJob('${sec.key}',-1)">＋ Add a job</button>`;
+  }
+
+  html += `<div class="sec">Keeping everyone in step</div>
+    <div class="card">
+      <div class="tiny">Your chore list is stamped <b style="color:var(--gold)">${planHash()}</b>. Every device has to
+      match, or the codes can't be read properly. After changing anything, send this to the other phones and paste it in.</div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn btn-sm btn-house btn-full" onclick="sharePlan()">Copy chore-list code</button>
+        <button class="btn btn-sm btn-ghost" onclick="importPlanSheet()">Paste</button>
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-full" style="margin-top:9px" onclick="resetChores()">↺ Put the original chore list back</button>
+
+    <div class="sec">Who has what this week</div>` + rosterHtml(WEEK) + `
+
+    <div class="sec">Ticking rules</div>
+    <div class="card"><div class="spread"><div><div class="led-n">Allow catching up</div>
+      <div class="tiny">Off, a job can only be ticked on its own day. On, earlier days this week stay open.</div></div>
+      <button class="btn btn-sm ${backfillOn() ? "btn-gold" : ""}" id="backfill">${backfillOn() ? "On" : "Off"}</button></div></div>
+
+    <div class="sec">Which week</div>
+    <div class="card"><div class="spread">
+      <button class="btn btn-sm" id="wPrev">← Earlier</button>
+      <div style="text-align:center"><div class="led-n">${prettyWeek(WEEK)}</div>
+        <div class="tiny">${WEEK === currentWeek() ? "This week" : "Looking back"}</div></div>
+      <button class="btn btn-sm" id="wNext" ${WEEK >= currentWeek() ? "disabled" : ""}>Later →</button>
+    </div></div>
+
+    ${document.body.dataset.kid ? "" : `<div class="sec">This isn't me</div>
+    <div class="card"><div class="spread"><div><div class="led-n">Pick a different shield</div>
+      <div class="tiny">Keeps everything already ticked. Only changes which chart this phone opens.</div></div>
+      <button class="btn btn-sm btn-ghost" id="reident">Change</button></div></div>`}
+
+    <div class="sec">Start over</div>
+    <div class="card"><div class="spread"><div><div class="led-n">Wipe this child's data</div>
+      <div class="tiny">Ticks, crests and dollars, all of it. Can't be undone.</div></div>
+      <button class="btn btn-sm btn-ghost" id="wipe" style="color:var(--neg)">Wipe</button></div></div>`;
+
+  $("grown").innerHTML = html;
+
+  wirePicker($("gPick"), () => { renderChart(); renderPurse(); });
+  $("saveWho").addEventListener("click", () => {
+    S.custom.name = $("cName").value.trim() || KID.name;
+    S.custom.series = $("cSeries").value.trim();
+    persist();
+    toast("Saved", true);
+    renderAll();
+  });
+  const ri = $("grown").querySelector("#reident");
+  if (ri) ri.addEventListener("click", () => ask({
+    title: "Pick a different shield?",
+    body: "Nothing already ticked is lost. This only changes which chart this phone opens.",
+    action: "Pick again",
+    onYes: () => {
+      try { localStorage.removeItem(WHOAMI); } catch (e) {}
+      KID = null;
+      renderGate();
+      go("chart");
+    },
+  }));
+  $("backfill").addEventListener("click", () => {
+    S.prefs = S.prefs || {};
+    S.prefs.backfill = !backfillOn();
+    persist();
+    renderAll();
+    toast(backfillOn() ? "Earlier days in this week can be ticked" : "Only today can be ticked");
+  });
+  $("wPrev").addEventListener("click", () => { WEEK--; VIEWING_PAST = true; renderAll(); });
+  $("wNext").addEventListener("click", () => {
+    if (WEEK < currentWeek()) { WEEK++; VIEWING_PAST = WEEK !== currentWeek(); renderAll(); }
+  });
+  $("wipe").addEventListener("click", () => ask({
+    title: "Wipe " + kidName() + "'s data?",
+    body: "Every tick, crest and dollar goes. This can't be undone.",
+    action: "Wipe it all",
+    danger: true,
+    onYes: () => {
+      S = blankState(KID.id);
+      persist();
+      WEEK = currentWeek();
+      renderAll();
+      toast("Wiped");
+    },
+  }));
+}
+
+/* Roster tables, shared by the editor. Daily jobs list seven owners. */
+function rosterHtml(week) {
+  let out = "";
+  for (const r of rosterFor(week)) {
+    out += `<div class="card" style="margin-bottom:8px"><div class="led-n" style="margin-bottom:9px">${esc(label(r.job).icon + " " + label(r.job).name)}</div>`;
+    if (r.daily) {
+      out += `<div class="daygrid">` + r.days.map(d =>
+        `<div class="daycell"><span class="dc-day">${d.label}</span>
+         <span class="dc-kid hn" data-house="${d.kid.house}">${esc(d.kid.name.replace("Child ", "#"))}</span></div>`).join("") + `</div>
+        <div class="tiny" style="margin-top:9px">Changes every day, and shifts again on Monday.</div>`;
+    } else {
+      out += `<table class="rota">` + `<tr>` + r.blocks.map(b => `<th>${b.label}</th>`).join("") + `</tr><tr>` +
+        r.blocks.map(b => `<td><span class="hn" data-house="${b.kid.house}">${esc(b.kid.name)}</span></td>`).join("") + `</tr></table>`;
+    }
+    out += `</div>`;
+  }
+  return out;
+}
+
+/* ── editing a job ──────────────────────────────────────────── */
+
+function editJob(section, i) {
+  const isNew = i < 0;
+  const job = isNew ? newJobFor(section) : PLAN[section][i];
+  const dayOpts = (sel, allowSkip) =>
+    (allowSkip ? `<option value="">— sits out —</option>` : "") +
+    DAYS.map((d, n) => `<option value="${n}" ${n === sel ? "selected" : ""}>${DAY_LONG[n]}</option>`).join("");
+
+  let extra = "";
+  if (section === "rotating") {
+    const daily = job.mode === "daily";
+    extra = `<div class="tiny" style="margin:14px 0 6px">How it rotates</div>
+      <select class="sel" id="j-mode" onchange="editJobMode('${section}',${i},this.value)">
+        <option value="daily" ${daily ? "selected" : ""}>A different child every day</option>
+        <option value="block" ${daily ? "" : "selected"}>One child for Mon–Wed, Thu–Fri, Sat–Sun</option>
+      </select>
+      <div id="j-mode-body">` +
+      (daily
+        ? `<div class="tiny" style="margin:14px 0 6px">Who has it on Monday this week</div>
+           <select class="sel" id="j-start">${KIDS.map((k, ki) =>
+             `<option value="${ki}" ${ki === (job.start || 0) ? "selected" : ""}>${k.name}</option>`).join("")}</select>
+           <div class="tiny" style="margin-top:8px">Then it walks on one child each day, and again every Monday.</div>`
+        : `<div class="tiny" style="margin:14px 0 6px">Who has each block this week</div>` +
+          BLOCKS.map((b, n) => `<div class="row" style="margin-bottom:7px">
+            <span class="tiny" style="width:74px;flex:0 0 auto">${blockLabel(n)}</span>
+            <select class="sel" id="jb-${n}">${KIDS.map((k, ki) =>
+              `<option value="${ki}" ${ki === job.base[n] ? "selected" : ""}>${k.name}</option>`).join("")}</select>
+          </div>`).join("")) + `</div>`;
+  } else if (section === "extras") {
+    extra = `<div class="tiny" style="margin:14px 0 6px">Which day each child gets, this week</div>` +
+      KIDS.map((k, ki) => `<div class="row" style="margin-bottom:7px">
+        <span class="tiny" style="width:74px;flex:0 0 auto">${k.name}</span>
+        <select class="sel" id="js-${ki}">${dayOpts(job.slots[ki], true)}</select>
+      </div>`).join("");
+  } else if (section === "shared") {
+    extra = `<div class="tiny" style="margin:14px 0 6px">Which day</div>
+      <select class="sel" id="jd">${dayOpts(job.day, false)}</select>`;
+  }
+
+  openSheet(`<div class="sheet-title">${isNew ? "Add a job" : "Edit job"}</div>
+    <div class="row" style="margin-bottom:9px">
+      <input type="text" id="j-icon" value="${esc(job.icon)}" style="width:64px;text-align:center" aria-label="Emoji">
+      <input type="text" id="j-name" value="${esc(job.name)}" placeholder="What is it?" aria-label="Job name">
+    </div>
+    ${extra}
+    <button class="btn btn-gold btn-full" style="margin-top:14px" onclick="saveJob('${section}',${i})">Save</button>
+    <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`);
+  setTimeout(() => { const n = $("j-name"); if (n && isNew) n.focus(); }, 60);
+}
+
+/* Flipping the switch rebuilds the sheet without losing the name. */
+function editJobMode(section, i, mode) {
+  const name = $("j-name").value, icon = $("j-icon").value;
+  const job = i < 0 ? newJobFor(section) : Object.assign({}, PLAN[section][i]);
+  job.name = name; job.icon = icon; job.mode = mode;
+  if (mode === "daily" && !Number.isInteger(job.start)) job.start = 0;
+  if (mode === "block" && !Array.isArray(job.base)) job.base = [0, 1, 2];
+  if (i < 0) { PENDING = job; editJobFrom(section, i, job); }
+  else { PLAN[section][i] = job; savePlan(); editJob(section, i); }
+}
+let PENDING = null;
+function editJobFrom(section, i, job) { PENDING = job; editJob(section, i); }
+
+function newJobFor(section) {
+  if (PENDING) { const p = PENDING; PENDING = null; return p; }
+  const base = { id: "j" + Date.now().toString(36), icon: "⭐", name: "" };
+  if (section === "rotating") { base.mode = "daily"; base.start = 0; }
+  if (section === "extras") base.slots = [5, 6, null];
+  if (section === "shared") base.day = 6;
+  return base;
+}
+
+function saveJob(section, i) {
+  const name = $("j-name").value.trim();
+  if (!name) { toast("Give it a name"); return; }
+  const isNew = i < 0;
+  const job = isNew ? newJobFor(section) : Object.assign({}, PLAN[section][i]);
+  job.name = name;
+  job.icon = $("j-icon").value.trim() || "⭐";
+
+  if (section === "rotating") {
+    job.mode = $("j-mode").value;
+    if (job.mode === "daily") {
+      job.start = Number($("j-start").value);
+      delete job.base;
+    } else {
+      job.base = BLOCKS.map((b, n) => Number($("jb-" + n).value));
+      if (new Set(job.base).size !== 3) { toast("Give each block a different child"); return; }
+      delete job.start;
+    }
+  } else if (section === "extras") {
+    job.slots = KIDS.map((k, ki) => { const v = $("js-" + ki).value; return v === "" ? null : Number(v); });
+  } else if (section === "shared") {
+    job.day = Number($("jd").value);
+  }
+
+  if (isNew) PLAN[section].push(job); else PLAN[section][i] = job;
+  savePlan();
+
+  /* Wording overrides are keyed by job id, and the job now carries its own
+     wording, so drop any stale override for it. */
+  if (S.custom && S.custom.jobs) delete S.custom.jobs[job.id];
+  persist();
+
+  closeSheet();
+  renderAll();
+  toast("Saved", true);
+}
+
+function moveJob(section, i, dir) {
+  const a = PLAN[section], j = i + dir;
+  if (j < 0 || j >= a.length) return;
+  const t = a[i]; a[i] = a[j]; a[j] = t;
+  savePlan(); haptic(10); renderGrown();
+}
+
+function delJob(section, i) {
+  const job = PLAN[section][i];
+  ask({
+    title: "Remove this job?",
+    body: job.name + ". Ticks already made against it stay in the data but stop showing.",
+    action: "Remove it",
+    danger: true,
+    onYes: () => {
+      PLAN[section].splice(i, 1);
+      savePlan();
+      renderAll();
+      toast("Removed");
+    },
+  });
+}
+
+function resetChores() {
+  ask({
+    title: "Restore the original chore list?",
+    body: "Every change you've made to the jobs goes back to how it shipped. Ticks and crests are not touched.",
+    action: "Restore it",
+    onYes: () => { resetPlan(); renderAll(); toast("Chore list reset", true); },
+  });
+}
+
+/* ── keeping devices in step ────────────────────────────────── */
+
+async function sharePlan() {
+  const code = encodePlan();
+  try { await navigator.clipboard.writeText(code); toast("Chore-list code copied", true); }
+  catch (e) {
+    openSheet(`<div class="sheet-title">Chore-list code</div>
+      <div class="tiny" style="margin-bottom:9px">Copy this and paste it into the other phones.</div>
+      <div class="code-out">${esc(code)}</div>
+      <button class="btn btn-ghost btn-full" style="margin-top:12px" onclick="closeSheet()">Done</button>`);
+  }
+}
+
+function importPlanSheet() {
+  openSheet(`<div class="sheet-title">Paste a chore-list code</div>
+    <div class="tiny" style="margin-bottom:9px">This replaces the chore list on this phone. Ticks and crests are kept.</div>
+    <textarea id="planIn" placeholder="CQP..."></textarea>
+    <button class="btn btn-gold btn-full" style="margin-top:12px" onclick="applyPlan()">Use this list</button>
+    <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`);
+}
+
+function applyPlan() {
+  let p;
+  try { p = decodePlan($("planIn").value); } catch (e) { toast(e.message); return; }
+  PLAN = p;
+  savePlan();
+  closeSheet();
+  renderAll();
+  toast("Chore list updated — stamp " + planHash(), true);
+}
+
+/* ── chrome ─────────────────────────────────────────────────── */
+
+function renderTop() {
+  $("topname").textContent = kidName() + "'s quest";
+  $("topweek").textContent = "Week of " + prettyWeek(WEEK) + (WEEK === currentWeek() ? "" : " · past week");
+}
+
+function renderAll() {
+  applyHouse();
+  renderTop(); renderChart(); renderPurse(); renderShare(); renderGrown();
+}
+
+function go(name) {
+  SCREEN = name;
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === name));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.go === name));
+  window.scrollTo(0, 0);
+  if (name === "share") renderShare();
+}
+
+let toastT = null;
+function toast(msg, gold) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (gold ? " gold" : "");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function confetti() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("confetti");
+  const cols = ["#e3b23c", "#c8404f", "#4183d6", "#2fa077", "#f4ead4"];
+  let h = "";
+  for (let i = 0; i < 46; i++)
+    h += `<i class="cf" style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-duration:${1.5 + Math.random() * 1.3}s;animation-delay:${Math.random() * .45}s"></i>`;
+  c.innerHTML = h;
+  setTimeout(() => c.innerHTML = "", 3300);
+}
+
+/* Colour swatches and emblem tiles, shared by first run and Grown-ups. */
+function pickerHtml() {
+  return `<div class="tiny" style="margin-bottom:7px">Your colour</div>
+    <div class="swatches">${HOUSE_COLOURS.map(c =>
+      `<button class="swatch${c.id === houseId() ? " on" : ""}" data-colour="${c.id}"
+        style="--sw:${c.hex}" title="${c.name}" aria-label="${c.name}"></button>`).join("")}</div>
+    <div class="tiny" style="margin:14px 0 7px">Your symbol</div>
+    <div class="emblems">${EMBLEMS.map(e =>
+      `<button class="emblem${e === emblem() ? " on" : ""}" data-emblem="${e}">${e}</button>`).join("")}</div>
+    <div class="row" style="margin-top:9px">
+      <span class="tiny" style="flex:0 0 auto">Or your own</span>
+      <input type="text" id="ownEmblem" maxlength="4" value="${esc(emblem())}" style="width:70px;text-align:center">
+    </div>`;
+}
+
+/* Wire a picker up wherever it was just drawn. Live preview, so a tap
+   recolours the whole app straight away. */
+function wirePicker(root, after) {
+  root.querySelectorAll("[data-colour]").forEach(b => b.addEventListener("click", () => {
+    S.custom = S.custom || {};
+    S.custom.colour = b.dataset.colour;
+    persist();
+    haptic(10);
+    applyHouse();
+    root.querySelectorAll("[data-colour]").forEach(x => x.classList.toggle("on", x === b));
+    if (after) after();
+  }));
+  root.querySelectorAll("[data-emblem]").forEach(b => b.addEventListener("click", () => {
+    S.custom = S.custom || {};
+    S.custom.emblem = b.dataset.emblem;
+    persist();
+    haptic(10);
+    applyHouse();
+    const own = root.querySelector("#ownEmblem");
+    if (own) own.value = b.dataset.emblem;
+    root.querySelectorAll("[data-emblem]").forEach(x => x.classList.toggle("on", x === b));
+    if (after) after();
+  }));
+  const own = root.querySelector("#ownEmblem");
+  if (own) own.addEventListener("change", () => {
+    const v = own.value.trim();
+    if (!v) { own.value = emblem(); return; }
+    S.custom = S.custom || {};
+    S.custom.emblem = v;
+    persist();
+    applyHouse();
+    root.querySelectorAll("[data-emblem]").forEach(x => x.classList.toggle("on", x.dataset.emblem === v));
+    if (after) after();
+  });
+}
+
+/* ── first run ──────────────────────────────────────────────── */
+
+/* Nobody has claimed this phone yet. */
+function renderGate() {
+  document.querySelector(".tabbar").style.display = "none";
+  document.getElementById("topweek").textContent = "";
+  document.getElementById("topname").textContent = "Family Quest";
+  $("chart").innerHTML = `
+    <div class="sec">Whose phone is this?</div>
+    <div class="tiny" style="margin-bottom:14px">Pick a shield. You only do this once — the app remembers, and you can put your real name in next.</div>
+    <div class="doors">
+      ${KIDS.map(k => `<button class="door" data-house="${k.house}" data-pick="${k.id}" style="width:100%">
+        <svg style="width:30px;height:36px" viewBox="0 0 240 292" aria-hidden="true">
+          <path d="${SHIELD_PATH}" fill="${HOUSE_COLOURS.find(c => c.id === k.house).hex}" stroke="var(--gold)" stroke-width="14"/>
+          <text x="120" y="150" text-anchor="middle" dominant-baseline="central" font-size="112">${DEFAULT_EMBLEM[k.id]}</text></svg>
+        <div><div class="door-name">${k.name}</div><div class="door-sub">Pick your own colour next</div></div>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </button>`).join("")}
+    </div>
+    <div class="sec">Not a child?</div>
+    <div class="card"><div class="spread"><div><div class="led-n">Open the Quest Hall</div>
+      <div class="tiny">The grown-ups' view of all three charts.</div></div>
+      <a class="btn btn-sm btn-gold" href="parent.html" style="text-decoration:none">Open</a></div></div>`;
+
+  $("chart").querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem(WHOAMI, b.dataset.pick); } catch (e) {}
+    KID = KIDS.find(k => k.id === b.dataset.pick);
+    start();
+  }));
+}
+
+/* Claimed, but still going by "Child 2". */
+function renderWelcome() {
+  document.querySelector(".tabbar").style.display = "none";
+  $("chart").innerHTML = `
+    <div class="sec">What should we call you?</div>
+    <div class="tiny" style="margin-bottom:14px">This is only stored on this phone. You can change it any time under Grown-ups.</div>
+    <div class="card">
+      <div class="tiny" style="margin-bottom:6px">Your name</div>
+      <input type="text" id="wName" placeholder="${KID.name}" autocomplete="given-name">
+      <div class="tiny" style="margin:14px 0 6px">A book series you're reading (you can leave this empty)</div>
+      <input type="text" id="wSeries" placeholder="e.g. Scorpio">
+    </div>
+    <div class="card" style="margin-top:10px" id="wPick">${pickerHtml()}</div>
+    <button class="btn btn-gold btn-full" style="margin-top:12px" id="wGo">That's me</button>
+    <button class="btn btn-ghost btn-full" style="margin-top:9px" id="wSkip">Skip for now</button>`;
+
+  const finish = () => {
+    const n = $("wName").value.trim();
+    const s = $("wSeries").value.trim();
+    S.custom = S.custom || {};
+    S.custom.name = n || KID.name;
+    if (s) S.custom.series = s;
+    S.custom.named = 1;
+    persist();
+    run();
+  };
+  wirePicker($("wPick"));
+  $("wGo").addEventListener("click", finish);
+  $("wSkip").addEventListener("click", () => {
+    S.custom = S.custom || {}; S.custom.named = 1; persist(); run();
+  });
+  $("wName").focus();
+}
+
+/* ── boot ───────────────────────────────────────────────────── */
+
+function start() {
+  S = loadState(KID.id);
+  applyHouse();
+  if (!S.custom || !S.custom.named) renderWelcome();
+  else run();
+}
+
+function run() {
+  document.querySelector(".tabbar").style.display = "";
+  renderAll();
+  go("chart");
+}
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => go(t.dataset.go)));
+
+KID = resolveKid();
+if (KID) start();
+else renderGate();
+
+/* The week turns over at midnight on Monday. If the app was left open, catch up. */
+/* If the app is left open across midnight — or the phone sleeps for a
+   fortnight — move to the current week. Only jump forward, and never yank
+   the view out from under a grown-up who has deliberately gone back. */
+setInterval(() => {
+  if (!KID || VIEWING_PAST) return;
+  const w = currentWeek();
+  if (w > WEEK) { WEEK = w; renderAll(); toast("A new week has started"); }
+}, 60000);
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+</script>
+</body>
+</html>

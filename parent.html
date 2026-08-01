@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quest Hall">
+<meta name="theme-color" content="#141126">
+<title>Quest Hall</title>
+<link rel="manifest" href="manifest-parent.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-parent-192.png">
+<link rel="apple-touch-icon" href="icon-parent-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════ FAMILY QUEST — heraldic design tokens ══════════════ */
+:root{
+  --ink:#141126; --ink2:#1c1834; --ink3:#262042; --ink4:#312a52;
+  --line:#332c53; --line2:#453b6b;
+  --vellum:#f4ead4; --muted:#a598c9; --dim:#6d6392; --faint:#453e66;
+  --gold:#e3b23c; --gold-dim:#e3b23c22; --gold-line:#e3b23c55;
+  --crimson:#c8404f; --azure:#4183d6; --emerald:#2fa077;
+  --pos:#4bc98a; --neg:#e0576b;
+  --house:var(--gold); --house-soft:#e3b23c22; --house-line:#e3b23c66;
+  --r:14px; --r-sm:9px;
+  --display:'Cinzel',Georgia,serif;
+  --body:'Outfit',system-ui,-apple-system,sans-serif;
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+}
+body[data-house=crimson]{--house:#c8404f;--house-soft:#c8404f26;--house-line:#c8404f66}
+body[data-house=azure]  {--house:#4183d6;--house-soft:#4183d626;--house-line:#4183d666}
+body[data-house=emerald]{--house:#2fa077;--house-soft:#2fa07726;--house-line:#2fa07766}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--ink)}
+body{
+  font-family:var(--body);color:var(--vellum);font-size:15px;line-height:1.5;
+  display:flex;flex-direction:column;overflow-x:hidden;
+  background-image:radial-gradient(ellipse at 50% -10%,#2a2350 0%,transparent 60%);
+  background-repeat:no-repeat;
+}
+button{font-family:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font-family:inherit;font-size:16px}
+a{color:var(--house)}
+::-webkit-scrollbar{width:0;height:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+
+/* ══════════════ SHELL ══════════════ */
+#app{flex:1;display:flex;flex-direction:column;padding-top:var(--sat)}
+.screen{display:none}
+.screen.on{display:block;animation:rise .2s ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wrap{padding:18px 16px calc(96px + var(--sab));max-width:620px;margin:0 auto;width:100%}
+
+.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 4px;max-width:620px;margin:0 auto;width:100%}
+.sigil{width:34px;height:34px;flex-shrink:0}
+.topname{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1}
+.topweek{font-size:11.5px;color:var(--muted);letter-spacing:.04em;margin-top:2px}
+.topbar .grow{flex:1}
+
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;justify-content:center;gap:2px;
+  background:rgba(17,14,32,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding:6px 8px calc(8px + var(--sab));
+}
+.tab{flex:1;max-width:150px;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 5px;color:var(--dim);border-radius:10px}
+.tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab span{font-size:9.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
+.tab.on{color:var(--house)}
+
+/* ══════════════ TYPE ══════════════ */
+.eyebrow{font-family:var(--display);font-size:10px;letter-spacing:.26em;color:var(--gold);text-transform:uppercase;font-weight:700}
+.sec{font-family:var(--display);font-size:12px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;font-weight:700;display:flex;align-items:center;gap:11px;margin:26px 0 12px}
+.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.sub{font-size:13px;color:var(--muted)}
+.tiny{font-size:11.5px;color:var(--dim);line-height:1.5}
+
+/* ══════════════ THE SHIELD — signature ══════════════ */
+.shield-stage{display:flex;flex-direction:column;align-items:center;padding:10px 0 4px;position:relative}
+.shield-svg{width:min(78vw,268px);height:auto;display:block;overflow:visible}
+.plate{transition:fill .45s ease,opacity .45s ease}
+.plate-off{fill:var(--ink3);opacity:.85}
+.plate-part{fill:var(--house);opacity:.28}
+.plate-on{fill:var(--house);opacity:1}
+.plate-edge{fill:none;stroke:#0e0b1c;stroke-width:2.5}
+.shield-frame{fill:none;stroke:var(--line2);stroke-width:3;transition:stroke .5s ease}
+.sealed .shield-frame{stroke:var(--gold);filter:drop-shadow(0 0 9px var(--gold-dim))}
+.plate-day{font-family:var(--display);font-size:12px;font-weight:700;fill:#0e0b1c;opacity:.55;letter-spacing:.05em}
+.plate-off + .plate-day,.plate-day.off{fill:var(--dim);opacity:1}
+.shield-caption{font-family:var(--display);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:14px;text-align:center}
+.shield-caption b{color:var(--house)}
+.shield-caption.sealed-txt{color:var(--gold)}
+@keyframes seal{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
+.shield-stage.just-sealed .shield-svg{animation:seal .7s ease}
+
+/* ══════════════ QUEST ROWS ══════════════ */
+.daygrp{margin-bottom:18px}
+.daygrp-hd{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.daygrp-name{font-family:var(--display);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--vellum)}
+.daygrp-hd .rule{flex:1;height:1px;background:var(--line)}
+.daygrp-count{font-size:11px;color:var(--dim);letter-spacing:.06em}
+.daygrp.is-today .daygrp-name{color:var(--house)}
+.pill-today{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--house);padding:2px 8px;border-radius:20px}
+
+.quest{
+  width:100%;display:flex;align-items:center;gap:13px;text-align:left;
+  background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);
+  padding:13px 14px;margin-bottom:8px;transition:border-color .18s,background .18s,opacity .3s;
+}
+.quest:active{transform:scale(.99)}
+.quest.done{opacity:.55;background:var(--ink2)}
+.quest.done .quest-name{text-decoration:line-through;color:var(--muted)}
+.quest-icon{font-size:20px;width:26px;text-align:center;flex-shrink:0}
+.quest-main{flex:1;min-width:0}
+.quest-name{font-size:14.5px;font-weight:500;line-height:1.35}
+.quest-tag{font-family:var(--display);font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--dim);margin-top:4px;display:inline-block}
+.quest-tag.rot{color:var(--house)}
+.quest-tag.shared{color:var(--gold)}
+.check{
+  width:29px;height:29px;flex-shrink:0;border-radius:50%;border:2px solid var(--line2);
+  display:flex;align-items:center;justify-content:center;font-size:15px;color:transparent;
+  background:none;transition:all .2s;
+}
+.quest.done .check{background:var(--house);border-color:var(--house);color:var(--ink)}
+
+.resting{background:var(--ink2);border:1px dashed var(--line2);border-radius:var(--r);padding:13px 15px;margin-bottom:8px;display:flex;gap:12px;align-items:center}
+.resting .quest-icon{opacity:.4}
+.resting-txt{font-size:13px;color:var(--muted)}
+.resting-txt b{color:var(--vellum);font-weight:600}
+
+/* ══════════════ PURSE / CRESTS ══════════════ */
+.purse{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.coin-card{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:15px}
+.coin-card .lbl{font-family:var(--display);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.coin-card .val{font-family:var(--display);font-size:30px;font-weight:700;line-height:1.1;margin-top:6px}
+.coin-card .val.gold{color:var(--gold)}
+.coin-card .val.pos{color:var(--pos)}
+.coin-card .note{font-size:11px;color:var(--dim);margin-top:4px}
+
+.crest-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.crest{width:30px;height:34px}
+.crest.spent{opacity:.22}
+
+.shop{display:flex;flex-direction:column;gap:8px}
+.buy{
+  width:100%;display:flex;align-items:center;gap:13px;text-align:left;
+  background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;
+  transition:border-color .18s;
+}
+.buy:disabled{opacity:.45}
+.buy:not(:disabled){border-color:var(--house-line)}
+.buy .quest-icon{font-size:19px}
+.buy-name{flex:1;font-size:14.5px;font-weight:500}
+.cost{font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--gold);white-space:nowrap;display:flex;align-items:center;gap:5px}
+.cost svg{width:15px;height:17px}
+
+/* ══════════════ GENERIC ══════════════ */
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card + .card{margin-top:10px}
+.btn{border-radius:11px;border:1px solid var(--line2);background:var(--ink3);color:var(--vellum);font-size:14px;font-weight:600;padding:12px 16px;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.btn-house{background:var(--house);border-color:var(--house);color:var(--ink)}
+.btn-ghost{background:transparent;color:var(--muted)}
+.btn-full{width:100%}
+.btn-sm{padding:8px 12px;font-size:12.5px;border-radius:9px}
+.row{display:flex;gap:9px;align-items:center}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+input[type=text],input[type=number],textarea{
+  width:100%;background:var(--ink3);border:1px solid var(--line2);border-radius:10px;
+  color:var(--vellum);padding:12px 13px;
+}
+textarea{resize:vertical;min-height:76px;font-size:14px;line-height:1.5;word-break:break-all}
+.code-out{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;letter-spacing:.04em;
+  background:var(--ink);border:1px dashed var(--gold-line);border-radius:10px;padding:13px;
+  color:var(--gold);word-break:break-all;line-height:1.6;
+}
+.mq{display:flex;align-items:center;gap:12px;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;margin-bottom:8px}
+.mq-main{flex:1;min-width:0}
+.mq-name{font-size:14px;font-weight:500;line-height:1.35}
+.mq-amt{font-family:var(--display);font-size:15px;font-weight:700;color:var(--pos);white-space:nowrap}
+.mq.claimed{opacity:.5}
+.led{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.led:last-child{border-bottom:none}
+.led-n{font-size:13px;color:var(--vellum)}
+.led-t{font-size:11px;color:var(--dim);margin-top:2px}
+.led-d{font-family:var(--display);font-size:14px;font-weight:700;white-space:nowrap}
+.led-d.up{color:var(--pos)}.led-d.down{color:var(--neg)}
+.empty{text-align:center;padding:34px 16px;color:var(--muted);font-size:13.5px;line-height:1.6}
+.empty .eyebrow{display:block;margin-bottom:8px}
+
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(24px);
+  bottom:calc(84px + var(--sab));z-index:60;background:var(--ink3);border:1px solid var(--line2);
+  border-radius:11px;padding:12px 18px;font-size:13.5px;font-weight:500;
+  opacity:0;pointer-events:none;transition:all .25s;max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.gold{border-color:var(--gold);color:var(--gold)}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.cf{position:absolute;top:-14px;width:8px;height:13px;border-radius:1px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(680deg);opacity:0}}
+
+/* ══════════════ PARENT HALL ══════════════ */
+.hall-kid{background:var(--ink2);border:1px solid var(--line);border-left:3px solid var(--house);border-radius:var(--r);padding:15px;margin-bottom:10px}
+.hall-kid[data-house=crimson]{border-left-color:#c8404f}
+.hall-kid[data-house=azure]{border-left-color:#4183d6}
+.hall-kid[data-house=emerald]{border-left-color:#2fa077}
+.hall-name{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.bar{height:7px;background:var(--ink4);border-radius:4px;overflow:hidden;margin-top:11px}
+.bar i{display:block;height:100%;border-radius:4px;transition:width .5s ease}
+.hall-stats{display:flex;gap:16px;margin-top:11px;flex-wrap:wrap}
+.hall-stat{font-size:12px;color:var(--muted)}
+.hall-stat b{font-family:var(--display);font-size:15px;color:var(--vellum);display:block;font-weight:700}
+.rota{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+.rota th{font-family:var(--display);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-weight:700}
+.rota td{padding:10px 6px;border-bottom:1px solid var(--line);color:var(--vellum)}
+.rota td:first-child{color:var(--muted)}
+.hn{font-weight:600}
+.hn[data-house=crimson]{color:#e06a76}
+.hn[data-house=azure]{color:#7aa9e4}
+.hn[data-house=emerald]{color:#57bd95}
+.stale{font-size:11px;color:var(--dim);margin-top:8px}
+
+/* ══════════════ LANDING ══════════════ */
+.gate{max-width:560px;margin:0 auto;padding:38px 20px 60px;text-align:center}
+.gate h1{font-family:var(--display);font-size:clamp(30px,8vw,42px);font-weight:900;letter-spacing:.03em;text-transform:uppercase;line-height:1.05;margin:18px 0 10px}
+.gate h1 em{font-style:normal;color:var(--gold)}
+.gate-sub{color:var(--muted);font-size:15px;max-width:34ch;margin:0 auto 32px}
+.doors{display:flex;flex-direction:column;gap:11px;text-align:left}
+.door{display:flex;align-items:center;gap:15px;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:16px;text-decoration:none;color:var(--vellum);transition:border-color .18s}
+.door[data-house=crimson]{border-left:3px solid #c8404f}
+.door[data-house=azure]{border-left:3px solid #4183d6}
+.door[data-house=emerald]{border-left:3px solid #2fa077}
+.door[data-house=gold]{border-left:3px solid var(--gold)}
+.door-name{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.door-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.door svg.arrow{margin-left:auto;color:var(--dim);width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.howto{text-align:left;margin-top:34px;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.howto ol{margin:10px 0 0 18px;color:var(--muted);font-size:13.5px;line-height:1.75}
+.howto li b{color:var(--vellum);font-weight:600}
+
+/* ══════════════ EDITOR ROWS ══════════════ */
+.edit-row{display:flex;align-items:center;gap:8px;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:10px 11px;margin-bottom:7px}
+.edit-tap{flex:1;min-width:0;display:flex;align-items:center;gap:11px;cursor:pointer}
+.edit-main{flex:1;min-width:0;display:block}
+.edit-name{display:block;font-size:14px;font-weight:500;line-height:1.3}
+.edit-sub{display:block;font-size:11px;color:var(--dim);margin-top:3px;line-height:1.4}
+.edit-tools{display:flex;gap:4px;flex:0 0 auto}
+.tool{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--ink3);color:var(--muted);font-size:13px;display:flex;align-items:center;justify-content:center;padding:0}
+.tool:disabled{opacity:.3}
+.tool:active{transform:scale(.94)}
+
+/* ══════════════ BOTTOM SHEET ══════════════ */
+.sheet-ov{position:fixed;inset:0;z-index:80;background:rgba(8,6,18,.72);backdrop-filter:blur(3px);
+  display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s}
+.sheet-ov.open{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:620px;background:var(--ink2);border:1px solid var(--line2);border-bottom:none;
+  border-radius:20px 20px 0 0;padding:10px 16px calc(22px + var(--sab));max-height:88vh;overflow-y:auto;
+  transform:translateY(14px);transition:transform .22s ease}
+.sheet-ov.open .sheet{transform:none}
+.sheet-grip{width:38px;height:4px;border-radius:3px;background:var(--line2);margin:0 auto 16px}
+.sheet-title{font-family:var(--display);font-size:14px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--vellum);margin-bottom:14px}
+.sel{width:100%;background:var(--ink3);border:1px solid var(--line2);border-radius:10px;color:var(--vellum);padding:11px 12px;font-size:15px;
+  appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.mismatch{background:#3a2410;border:1px solid #7a4a12;border-radius:var(--r);padding:13px 14px;margin-top:10px;font-size:12.5px;line-height:1.5;color:#f0c98a}
+
+/* ══════════════ LOCKED DAYS ══════════════ */
+.quest.shut{opacity:.42;border-style:dashed}
+.quest.shut.done{opacity:.5;border-style:solid}
+.check-shut{border-color:var(--faint);color:var(--dim);font-size:12px}
+.quest.shut:active{transform:none}
+
+/* ══════════════ PURSE ══════════════ */
+.purse-main{padding:17px}
+.purse-main .lbl,.money-card .lbl{font-family:var(--display);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.purse-main .val,.money-card .val{font-family:var(--display);font-size:34px;font-weight:700;line-height:1.05;margin-top:5px}
+.purse-note{font-size:12.5px;color:var(--muted);margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+.crest-stack{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:center;max-width:52%}
+.crest-stack .crest{width:23px;height:27px}
+.crest-more{font-family:var(--display);font-size:13px;font-weight:700;color:var(--gold);margin-left:3px}
+.crest-none .crest{opacity:.16}
+.money-card{margin-top:10px}
+.statline{display:flex;gap:8px;margin-top:10px}
+.statbit{flex:1;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 9px;text-align:center}
+.statbit b{display:block;font-family:var(--display);font-size:19px;font-weight:700;color:var(--vellum)}
+.statbit span{display:block;font-size:10px;color:var(--dim);margin-top:2px;letter-spacing:.03em}
+
+/* ══════════════ DAILY ROTATION GRID ══════════════ */
+.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.daycell{background:var(--ink3);border-radius:7px;padding:7px 2px;text-align:center}
+.dc-day{display:block;font-size:9px;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+.dc-kid{display:block;font-family:var(--display);font-size:13px;font-weight:700;margin-top:3px}
+.btn-danger{background:#4a1620;border-color:#7a2334;color:#f0a8b4}
+
+/* ══════════════ COLOUR & SYMBOL PICKER ══════════════ */
+.swatches{display:flex;flex-wrap:wrap;gap:9px}
+.swatch{width:38px;height:38px;border-radius:50%;border:2px solid transparent;background:var(--sw);
+  position:relative;padding:0;transition:transform .12s}
+.swatch:active{transform:scale(.92)}
+.swatch.on{border-color:var(--vellum);box-shadow:0 0 0 3px var(--ink2),0 0 0 4px var(--sw)}
+.swatch.on::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#12101b;font-size:15px;font-weight:700}
+.emblems{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.emblem{aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:var(--ink3);
+  font-size:18px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.emblem.on{border-color:var(--house);background:var(--house-soft);box-shadow:0 0 0 1px var(--house)}
+.emblem:active{transform:scale(.92)}
+@media (max-width:380px){.emblems{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<style>
+@media print{
+  .tabbar,.topbar,#toast{display:none}
+  body{background:#fff;color:#000}
+  .screen{display:none!important}
+  #wall{display:block!important}
+  .hall-kid{page-break-after:always;border:1px solid #999;color:#000}
+  .hall-name,.tiny,.daygrp-name{color:#000!important}
+}
+</style>
+<body>
+
+<div id="app">
+  <header class="topbar">
+    <svg class="sigil" viewBox="0 0 240 292" aria-hidden="true">
+      <path d="M20,10 L220,10 L220,150 C220,205 175,245 120,272 C65,245 20,205 20,150 Z" fill="var(--gold)" stroke="#f4ead4" stroke-width="12"/>
+    </svg>
+    <div class="grow">
+      <div class="topname">Quest Hall</div>
+      <div class="topweek" id="topweek"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="screen on" id="hall"></section>
+    <section class="screen" id="adjust"></section>
+    <section class="screen" id="wall"></section>
+  </main>
+</div>
+
+<nav class="tabbar">
+  <button class="tab on" data-go="hall">
+    <svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-7h6v7"/></svg>
+    <span>Hall</span></button>
+  <button class="tab" data-go="adjust">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    <span>Adjust</span></button>
+  <button class="tab" data-go="wall">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+    <span>The wall</span></button>
+</nav>
+
+<div class="sheet-ov" id="sheet-ov" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet"><div class="sheet-grip"></div><div id="sheet-body"></div></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ═══════════════════════════════════════════════════════════════
+   FAMILY QUEST — shared engine
+   Used by every child page and by the parent hall.
+
+   Rotation model, straight from the paper charts:
+     · 3 fixed daily jobs everyone does, every day
+     · 3 rotating daily jobs, split across Mon–Wed / Thu–Fri / Sat–Sun
+     · 3 weekend extras, one of which each child sits out each week
+     · 2 shared Sunday jobs all three do together
+   Everything shifts one child to the right each week.
+   ═══════════════════════════════════════════════════════════════ */
+
+const SCHEMA = 1;
+
+/* Monday of the first paper chart. All rotation is measured from here. */
+const ANCHOR = "2026-07-13";
+
+const KIDS = [
+  { id: "child1", name: "Child 1", house: "crimson", series: "" },
+  { id: "child2", name: "Child 2", house: "azure",   series: "" },
+  { id: "child3", name: "Child 3", house: "emerald", series: "" },
+];
+
+/* House colours a child can pick from, and the emblems for the shield boss.
+   Both are stored per device in S.custom, so each phone keeps its own. */
+const HOUSE_COLOURS = [
+  { id: "crimson", name: "Crimson", hex: "#c8404f" },
+  { id: "azure",   name: "Azure",   hex: "#4183d6" },
+  { id: "emerald", name: "Emerald", hex: "#2fa077" },
+  { id: "violet",  name: "Violet",  hex: "#8b5cf6" },
+  { id: "amber",   name: "Amber",   hex: "#e08a2e" },
+  { id: "rose",    name: "Rose",    hex: "#e0577f" },
+  { id: "teal",    name: "Teal",    hex: "#2aa5b8" },
+  { id: "gold",    name: "Gold",    hex: "#d9a520" },
+];
+
+const EMBLEMS = ["🦁","🐉","🦅","🐺","🦊","🐻","⚔️","🏹","⚡","🔥","🌙","⭐","🍀","🛡️","👑","🌊"];
+
+const DEFAULT_EMBLEM = { child1: "🦁", child2: "🐉", child3: "🦅" };
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAY_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+/* The three day-blocks the rotating dailies are split across. */
+const BLOCKS = [[0, 1, 2], [3, 4], [5, 6]];
+
+/* ── the plan ────────────────────────────────────────────────
+   The job list itself is editable. What ships here is the default,
+   taken straight off the paper charts; a grown-up can change any of
+   it in the editor, and the result is stored as PLAN.
+
+   Because the sync codes are just a row of bits in plan order, every
+   device has to agree on the plan. Each plan therefore has a short
+   fingerprint that travels with the code, and the Hall says so when
+   two devices disagree.
+   ─────────────────────────────────────────────────────────── */
+
+const DEFAULT_PLAN = {
+  /* everyone, every day */
+  fixed: [
+    { id: "tidy",  icon: "🧸", name: "Tidy your space & pick up your things" },
+    { id: "weeds", icon: "🌿", name: "Outside tidy: pull 3 weeds" },
+    { id: "read",  icon: "📚", name: "Homework + read (60 mins per week)" },
+  ],
+  /* Two ways a job can rotate.
+       mode "daily" — a different child every single day. `start` is who has
+                      the Monday of week 0; it walks on a day at a time.
+       mode "block" — one child holds Mon–Wed, another Thu–Fri, another
+                      Sat–Sun. `base[b]` is who holds block b in week 0.
+     Either way the whole thing also shifts one child every Monday. */
+  rotating: [
+    { id: "dogbowl", icon: "🐕", name: "Fill the dog's food and water bowl", mode: "daily", start: 0 },
+    { id: "rocks",   icon: "🪨", name: "Clear rocks off the path", mode: "daily", start: 1 },
+    { id: "bedtime", icon: "🔒", name: "Bedtime check: blinds shut, doors locked", mode: "block", base: [2, 1, 0] },
+  ],
+  /* slots[i] = the day child i draws in week 0. null means they sit it out. */
+  extras: [
+    { id: "toys",       icon: "🧸", name: "Tidy the backyard toys",         slots: [4, 6, 5] },
+    { id: "bathroom",   icon: "🪞", name: "Wipe the bathroom sink & mirror", slots: [5, null, 6] },
+    { id: "dishwasher", icon: "🍽️", name: "Empty the dishwasher",           slots: [null, 6, 5] },
+  ],
+  /* all three, same day */
+  shared: [
+    { id: "dogpoo",  icon: "💩", name: "Pick up the dog poo", day: 6 },
+    { id: "pigcage", icon: "🐖", name: "Clean the pig's cage", day: 6 },
+  ],
+};
+
+const PLAN_KEY = "quest-plan-v1";
+let PLAN = loadPlan();
+
+function loadPlan() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PLAN_KEY));
+    if (raw && raw.fixed && raw.rotating && raw.extras && raw.shared) return raw;
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_PLAN));
+}
+function savePlan() {
+  try { localStorage.setItem(PLAN_KEY, JSON.stringify(PLAN)); return true; } catch (e) { return false; }
+}
+function resetPlan() {
+  PLAN = JSON.parse(JSON.stringify(DEFAULT_PLAN));
+  savePlan();
+}
+
+/* A short fingerprint of the plan. Anything that changes which jobs exist,
+   or who does them when, changes this. */
+function planHash() {
+  const canon = JSON.stringify([
+    PLAN.fixed.map(j => j.id),
+    PLAN.rotating.map(j => [j.id, j.mode || "block", j.mode === "daily" ? j.start : j.base]),
+    PLAN.extras.map(j => [j.id, j.slots]),
+    PLAN.shared.map(j => [j.id, j.day]),
+  ]);
+  let h = 5381;
+  for (let i = 0; i < canon.length; i++) h = ((h * 33) ^ canon.charCodeAt(i)) >>> 0;
+  return h.toString(36).slice(0, 4);
+}
+
+/* Every job in the plan, whatever section it's in. */
+function allJobs() {
+  return [...PLAN.fixed, ...PLAN.rotating, ...PLAN.extras, ...PLAN.shared];
+}
+
+const BONUS_TREATS = [
+  { id: "dessert",  icon: "🍪", name: "Choose dessert" },
+  { id: "gamenight", icon: "📱", name: "Choose family game night" },
+  { id: "movie",    icon: "🎬", name: "Pick the family movie at home" },
+  { id: "latenight", icon: "🌙", name: "Stay up 30 minutes later" },
+];
+
+const FAMILY_REWARDS = [
+  { id: "cinema",  icon: "🎬", name: "Family movie at the cinema" },
+  { id: "dinner",  icon: "🍕", name: "Choose family dinner" },
+  { id: "arcade",  icon: "🕹️", name: "Family arcade" },
+  { id: "airport", icon: "✈️", name: "Trip to the airport" },
+];
+
+const TREAT_COST = 2;
+const REWARD_COST = 4;
+
+/* A week seals at 90% of that child's assigned jobs — but 90% of ~33 jobs
+   leaves only 3 spare, and a single busy Sunday can be 7 or 9 of them. So a
+   week also seals on six of the seven day-plates being lit: one whole day
+   off is forgiven, a scattering of missed jobs is not. Whichever comes
+   first wins. */
+const SEAL_AT = 0.9;
+const SEAL_PLATES = 6;
+
+const MONEY_QUESTS = [
+  { id: "series",  amount: 5,  name: "Read a whole book and tell a grown-up about it", perKid: true },
+  { id: "bigbook", amount: 10, name: "Finish a big book (100+ pages)" },
+  { id: "summary", amount: 5,  name: "Write a short summary of a book you read" },
+  { id: "allweek", amount: 10, name: "Complete every job on the chart", auto: true },
+];
+
+/* ── dates ───────────────────────────────────────────────────── */
+
+function mondayOf(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const shift = (x.getDay() + 6) % 7;          // Sunday is 0 in JS; we want Monday first
+  x.setDate(x.getDate() - shift);
+  return x;
+}
+function ymd(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function parseYmd(s) {
+  const p = s.split("-").map(Number);
+  return new Date(p[0], p[1] - 1, p[2]);
+}
+function weekIndexOf(mondayStr) {
+  return Math.round((parseYmd(mondayStr) - parseYmd(ANCHOR)) / 604800000);
+}
+function mondayForWeek(w) {
+  const d = parseYmd(ANCHOR);
+  d.setDate(d.getDate() + w * 7);
+  return ymd(d);
+}
+function currentWeek() {
+  return weekIndexOf(ymd(mondayOf(new Date())));
+}
+function todayIndex() {
+  return (new Date().getDay() + 6) % 7;
+}
+function prettyWeek(w) {
+  const d = parseYmd(mondayForWeek(w));
+  const e = new Date(d); e.setDate(e.getDate() + 6);
+  const f = x => x.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  return f(d) + " – " + f(e);
+}
+
+/* ── the rotation ────────────────────────────────────────────── */
+
+function kidIndex(kidId) {
+  return KIDS.findIndex(k => k.id === kidId);
+}
+
+/* Every job this child is on the hook for in a given week.
+   Order is deterministic — the sync code depends on it. */
+function assignments(kidId, week) {
+  const i = kidIndex(kidId);
+  const out = [];
+
+  for (const job of PLAN.fixed)
+    for (let d = 0; d < 7; d++)
+      out.push({ key: job.id + ":" + d, job, day: d, kind: "daily" });
+
+  for (const job of PLAN.rotating) {
+    if (job.mode === "daily") {
+      for (let d = 0; d < 7; d++)
+        if (dailyOwner(job, week, d) === i)
+          out.push({ key: job.id + ":" + d, job, day: d, kind: "rotating" });
+    } else {
+      BLOCKS.forEach((block, b) => {
+        if ((job.base[b] + week) % 3 !== i) return;
+        for (const d of block) out.push({ key: job.id + ":" + d, job, day: d, kind: "rotating" });
+      });
+    }
+  }
+
+  for (const job of PLAN.extras) {
+    const day = job.slots[(i + week) % 3];
+    if (day === null || day === undefined) continue;   // this child's turn to sit out
+    out.push({ key: job.id + ":" + day, job, day, kind: "extra" });
+  }
+
+  for (const job of PLAN.shared)
+    out.push({ key: job.id + ":" + job.day, job, day: job.day, kind: "shared" });
+
+  out.sort((a, b) => a.day - b.day || a.key.localeCompare(b.key));
+  return out;
+}
+
+/* Which extra is this child skipping this week? Worth saying out loud. */
+function restingExtra(kidId, week) {
+  const i = kidIndex(kidId);
+  return PLAN.extras.find(job => job.slots[(i + week) % 3] === null) || null;
+}
+
+/* Which child owns a daily-rotating job on a given day. */
+function dailyOwner(job, week, day) {
+  return (job.start + day + week) % 3;
+}
+
+/* Who has each rotating job, for the roster tables. Daily jobs report seven
+   owners, block jobs report three. */
+function rosterFor(week) {
+  return PLAN.rotating.map(job => job.mode === "daily"
+    ? { job, daily: true, days: DAYS.map((label, d) => ({ label, kid: KIDS[dailyOwner(job, week, d)] })) }
+    : {
+        job, daily: false,
+        blocks: BLOCKS.map((block, b) => ({
+          label: b === 0 ? "Mon–Wed" : b === 1 ? "Thu–Fri" : "Sat–Sun",
+          kid: KIDS[(job.base[b] + week) % 3],
+        })),
+      });
+}
+
+/* ── what's tickable ─────────────────────────────────────────
+   A job can only be ticked on its own day. Future days are always shut;
+   earlier days in this week are shut too unless a grown-up has turned on
+   catching up. Past weeks are read-only. */
+
+function dayState(week, day, allowBackfill) {
+  if (week !== currentWeek()) return "closed";
+  const t = todayIndex();
+  if (day > t) return "future";
+  if (day < t) return allowBackfill ? "open" : "missed";
+  return "open";
+}
+
+/* ── store ───────────────────────────────────────────────────── */
+
+function blankState(kidId) {
+  return { v: SCHEMA, kid: kidId, weeks: {}, crests: 0, money: 0, ledger: [], applied: [] };
+}
+function blankWeek() {
+  return { ticks: {}, sealed: false, claimed: {} };
+}
+function keyFor(kidId) { return "quest-" + kidId + "-v1"; }
+
+function loadState(kidId) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(keyFor(kidId)));
+    if (raw && raw.v === SCHEMA) return Object.assign(blankState(kidId), raw);
+  } catch (e) { /* corrupt or empty — start clean */ }
+  return blankState(kidId);
+}
+
+/* Three dated snapshots, so a bad week or a mis-tap is always recoverable. */
+function snapshot(kidId) {
+  try {
+    const cur = localStorage.getItem(keyFor(kidId)) || "";
+    if (cur.length < 120) return;
+    const snapKey = keyFor(kidId) + "-snap";
+    const list = JSON.parse(localStorage.getItem(snapKey) || "[]");
+    const stamp = ymd(new Date());
+    if (list.length && list[list.length - 1].d === stamp) return;
+    list.push({ d: stamp, j: cur });
+    while (list.length > 3) list.shift();
+    localStorage.setItem(snapKey, JSON.stringify(list));
+  } catch (e) { /* storage full — the save below will report it */ }
+}
+
+function saveState(state) {
+  snapshot(state.kid);
+  try {
+    localStorage.setItem(keyFor(state.kid), JSON.stringify(state));
+    return true;
+  } catch (e) { return false; }
+}
+
+function weekOf(state, w) {
+  if (!state.weeks[w]) state.weeks[w] = blankWeek();
+  return state.weeks[w];
+}
+
+/* ── progress ────────────────────────────────────────────────── */
+
+function progress(state, kidId, week) {
+  const list = assignments(kidId, week);
+  const wk = state.weeks[week] || blankWeek();
+  const done = list.filter(a => wk.ticks[a.key]).length;
+
+  const plates = DAYS.map((_, d) => {
+    const forDay = list.filter(a => a.day === d);
+    return { day: d, total: forDay.length, done: forDay.filter(a => wk.ticks[a.key]).length };
+  });
+
+  return {
+    total: list.length,
+    done,
+    pct: list.length ? done / list.length : 0,
+    plates,
+    lit: plates.filter(p => p.total > 0 && p.done === p.total).length,
+    perfect: done === list.length && list.length > 0,
+    jobsToSeal: Math.max(0, Math.ceil(list.length * SEAL_AT) - done),
+    platesToSeal: Math.max(0, SEAL_PLATES - plates.filter(p => p.total > 0 && p.done === p.total).length),
+  };
+}
+
+/* Decree ids are remembered so a code can't be used twice. Keep the list
+   from growing without limit. */
+function rememberApplied(state, id) {
+  state.applied.push(id);
+  while (state.applied.length > 200) state.applied.shift();
+}
+
+function ledgerAdd(state, delta, note, kind) {
+  state.ledger.unshift({ t: Date.now(), d: delta, n: note, k: kind });
+  while (state.ledger.length > 120) state.ledger.pop();
+}
+
+/* Called after every tick. Seals the week the moment it crosses 90%. */
+function reconcile(state, kidId, week) {
+  const wk = weekOf(state, week);
+  const p = progress(state, kidId, week);
+  const events = [];
+
+  if (!wk.sealed && (p.pct >= SEAL_AT || p.lit >= SEAL_PLATES)) {
+    wk.sealed = true;
+    state.crests += 1;
+    ledgerAdd(state, 1, "Shield sealed — " + prettyWeek(week), "crest");
+    events.push("sealed");
+  }
+
+  if (p.perfect && !wk.claimed.allweek) {
+    wk.claimed.allweek = true;
+    const q = MONEY_QUESTS.find(x => x.id === "allweek");
+    state.money += q.amount;
+    ledgerAdd(state, q.amount, q.name, "money");
+    events.push("perfect");
+  }
+
+  return events;
+}
+
+/* ── sync codes ──────────────────────────────────────────────── */
+/* A whole week compressed to something short enough to text.
+   Shape: CQ1.<kid>.<week>.<ticks in base36>.<crests>.<dollars>.<check> */
+
+function encodeCode(state, kidId, week) {
+  const list = assignments(kidId, week);
+  const wk = state.weeks[week] || blankWeek();
+  let bits = "";
+  for (const a of list) bits += wk.ticks[a.key] ? "1" : "0";
+
+  let packed = "";
+  for (let i = 0; i < bits.length; i += 5)
+    packed += parseInt(bits.slice(i, i + 5).padEnd(5, "0"), 2).toString(32);
+
+  const parts = ["CQ2", kidIndex(kidId), week, packed, state.crests, Math.round(state.money), planHash()];
+  return parts.join(".") + "." + checksum(parts.join("."));
+}
+
+function decodeCode(code) {
+  const raw = String(code).trim().replace(/\s+/g, "");
+  const parts = raw.split(".");
+  if (parts.length !== 8 || parts[0] !== "CQ2") throw new Error("That doesn't look like a quest code.");
+  if (checksum(parts.slice(0, 7).join(".")) !== parts[7]) throw new Error("That code is missing a character or two — ask for it again.");
+
+  const kid = KIDS[Number(parts[1])];
+  if (!kid) throw new Error("That code names a child this app doesn't know.");
+  const week = Number(parts[2]);
+  const theirHash = parts[6];
+
+  /* If their chore list differs from ours the bits mean different jobs,
+     so report the totals but don't pretend to know which ones. */
+  const sameList = theirHash === planHash();
+  const list = sameList ? assignments(kid.id, week) : [];
+
+  let bits = "";
+  for (const ch of parts[3]) bits += parseInt(ch, 32).toString(2).padStart(5, "0");
+
+  const ticks = {};
+  if (sameList) list.forEach((a, i) => { if (bits[i] === "1") ticks[a.key] = 1; });
+
+  const done = sameList ? Object.keys(ticks).length : bits.split("").filter(b => b === "1").length;
+  const total = sameList ? list.length : bits.replace(/0+$/, "").length;
+
+  return { kid, week, ticks, crests: Number(parts[4]), money: Number(parts[5]),
+           total, done, sameList, theirHash };
+}
+
+/* A grown-up's adjustment, sent back the other way.
+   Shape: CQD.<kid>.<crest delta>.<dollar delta>.<id>.<check> */
+
+function encodeDecree(kidId, crestDelta, moneyDelta) {
+  const id = Math.random().toString(36).slice(2, 7);
+  const parts = ["CQD", kidIndex(kidId), crestDelta, moneyDelta, id];
+  return parts.join(".") + "." + checksum(parts.join("."));
+}
+
+function decodeDecree(code) {
+  const parts = String(code).trim().replace(/\s+/g, "").split(".");
+  if (parts.length !== 6 || parts[0] !== "CQD") throw new Error("That isn't a grown-up code.");
+  if (checksum(parts.slice(0, 5).join(".")) !== parts[5]) throw new Error("That code is missing a character or two.");
+  const kid = KIDS[Number(parts[1])];
+  if (!kid) throw new Error("That code names a child this app doesn't know.");
+  return { kid, crests: Number(parts[2]), money: Number(parts[3]), id: parts[4] };
+}
+
+function checksum(s) {
+  let h = 7;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1296;
+  return h.toString(36).padStart(2, "0");
+}
+
+/* ── plan codes ──────────────────────────────────────────────
+   Longer than a week code because they carry the whole chore list.
+   Used to put every device back in step after an edit. */
+
+function encodePlan() {
+  /* Packed as bare arrays rather than objects — the key names would be
+     two thirds of the code otherwise. */
+  const compact = [
+    PLAN.fixed.map(j => [j.id, j.icon, j.name]),
+    PLAN.rotating.map(j => [j.id, j.icon, j.name, j.mode || "block", j.mode === "daily" ? j.start : j.base]),
+    PLAN.extras.map(j => [j.id, j.icon, j.name, j.slots]),
+    PLAN.shared.map(j => [j.id, j.icon, j.name, j.day]),
+  ];
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(compact))))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return "CQP." + planHash() + "." + b64;
+}
+
+function decodePlan(code) {
+  const raw = String(code).trim().replace(/\s+/g, "");
+  if (!raw.startsWith("CQP.")) throw new Error("That isn't a chore-list code.");
+  const parts = raw.split(".");
+  if (parts.length !== 3) throw new Error("That chore-list code looks incomplete.");
+
+  let c;
+  try {
+    const b64 = parts[2].replace(/-/g, "+").replace(/_/g, "/");
+    c = JSON.parse(decodeURIComponent(escape(atob(b64))));
+  } catch (e) { throw new Error("That chore-list code couldn't be read."); }
+  if (!Array.isArray(c) || c.length !== 4) throw new Error("That chore-list code is missing some jobs.");
+
+  const plan = {
+    fixed:    c[0].map(a => ({ id: a[0], icon: a[1], name: a[2] })),
+    rotating: c[1].map(a => a[3] === "daily"
+      ? { id: a[0], icon: a[1], name: a[2], mode: "daily", start: a[4] }
+      : { id: a[0], icon: a[1], name: a[2], mode: "block", base: a[4] }),
+    extras:   c[2].map(a => ({ id: a[0], icon: a[1], name: a[2], slots: a[3] })),
+    shared:   c[3].map(a => ({ id: a[0], icon: a[1], name: a[2], day: a[3] })),
+  };
+  for (const j of plan.rotating) {
+    const ok = j.mode === "daily" ? Number.isInteger(j.start) : (Array.isArray(j.base) && j.base.length === 3);
+    if (!ok) throw new Error("A rotating job in that code is set up wrongly.");
+  }
+  for (const j of plan.extras)
+    if (!Array.isArray(j.slots) || j.slots.length !== 3) throw new Error("A weekend extra in that code is set up wrongly.");
+  return plan;
+}
+
+/* ── misc ────────────────────────────────────────────────────── */
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function haptic(ms) { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
+
+"use strict";
+/* ═══════════════════════════════════════════════════════════════
+   FAMILY QUEST — the parent hall
+   Reads the codes the children send you. Nothing syncs by itself.
+   ═══════════════════════════════════════════════════════════════ */
+
+const PKEY = "quest-parent-v1";
+const $ = id => document.getElementById(id);
+
+let P = load();
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(PKEY)); if (d && d.reports) return d; } catch (e) {}
+  return { reports: {} };
+}
+function save() { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) { toast("Couldn't save — storage is full"); } }
+
+const SHIELD_PATH = "M20,10 L220,10 L220,150 C220,205 175,245 120,272 C65,245 20,205 20,150 Z";
+
+/* ── hall ───────────────────────────────────────────────────── */
+
+function renderHall() {
+  const week = currentWeek();
+  let html = `<div class="sec">This week · ${prettyWeek(week)}</div>`;
+
+  const any = KIDS.some(k => P.reports[k.id]);
+  if (!any) {
+    html += `<div class="empty"><span class="eyebrow">No codes yet</span>
+      Ask each child to open <b>Share</b> on their page and send you their code, then paste it below.</div>`;
+  }
+
+  for (const k of KIDS) {
+    const r = P.reports[k.id];
+    const total = assignments(k.id, week).length;
+
+    if (!r) {
+      html += `<div class="hall-kid" data-house="${k.house}">
+        <div class="hall-name">${k.name}</div>
+        <div class="tiny" style="margin-top:6px">Nothing received yet.</div></div>`;
+      continue;
+    }
+
+    const stale = r.week !== week;
+    const pct = r.total ? Math.round((r.done / r.total) * 100) : 0;
+    const colour = k.house === "crimson" ? "#c8404f" : k.house === "azure" ? "#4183d6" : "#2fa077";
+    const ago = timeAgo(r.at);
+
+    html += `<div class="hall-kid" data-house="${k.house}">
+      <div class="spread"><div class="hall-name">${k.name}</div>
+        <div class="tiny">${pct}%${pct >= 90 ? " · sealed" : ""}</div></div>
+      <div class="bar"><i style="width:${pct}%;background:${colour}"></i></div>
+      <div class="hall-stats">
+        <div class="hall-stat"><b>${r.done}/${r.total}</b>jobs done</div>
+        <div class="hall-stat"><b>${pct >= 90 ? "✦" : Math.max(0, Math.ceil(r.total * 0.9) - r.done)}</b>${pct >= 90 ? "sealed" : "to seal"}</div>
+        <div class="hall-stat"><b>${r.crests}</b>crests</div>
+        <div class="hall-stat"><b>$${r.money}</b>owed</div>
+      </div>
+      <div class="stale">${stale ? "⚠️ This code is from " + prettyWeek(r.week) + ", not this week. Ask for a fresh one." : "Sent " + ago}</div>
+      ${r.sameList === false ? `<div class="mismatch">Their chore list (<b>${esc(r.theirHash)}</b>) doesn't match yours (<b>${planHash()}</b>),
+        so the totals are right but the individual jobs can't be matched up. Send them your chore-list code from below.</div>` : ""}
+    </div>`;
+  }
+
+  html += `<div class="sec">Paste a code</div>
+    <div class="tiny" style="margin-bottom:11px">Any child's code — it knows who it belongs to.</div>
+    <textarea id="inCode" placeholder="CQ1.0.3.1f9k2z.5.25.7x"></textarea>
+    <button class="btn btn-gold btn-full" style="margin-top:9px" id="readCode">Read the code</button>`;
+
+  html += `<div class="sec">The chore list</div>
+    <div class="card">
+      <div class="tiny">Yours is stamped <b style="color:var(--gold)">${planHash()}</b>. Every phone has to match for the
+      codes to line up job by job.</div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn btn-sm btn-gold btn-full" onclick="sharePlan()">Copy chore-list code</button>
+        <button class="btn btn-sm btn-ghost" onclick="importPlanSheet()">Paste</button>
+      </div>
+    </div>`;
+
+  html += `<div class="sec">Who has what this week</div>`;
+  for (const r of rosterFor(week)) {
+    html += `<div class="card" style="margin-bottom:8px"><div class="led-n" style="margin-bottom:9px">${esc(r.job.icon + " " + r.job.name)}</div>`;
+    if (r.daily) {
+      html += `<div class="daygrid">` + r.days.map(d =>
+        `<div class="daycell"><span class="dc-day">${d.label}</span>
+         <span class="dc-kid hn" data-house="${d.kid.house}">${esc(d.kid.name.replace("Child ", "#"))}</span></div>`).join("") + `</div>
+        <div class="tiny" style="margin-top:9px">Changes every day, and shifts again on Monday.</div>`;
+    } else {
+      html += `<table class="rota"><tr>` + r.blocks.map(b => `<th>${b.label}</th>`).join("") + `</tr><tr>` +
+        r.blocks.map(b => `<td><span class="hn" data-house="${b.kid.house}">${b.kid.name}</span></td>`).join("") + `</tr></table>`;
+    }
+    html += `</div>`;
+  }
+
+  html += `<div class="card" style="margin-top:10px"><table class="rota">
+    <tr><th>Weekend extra</th>${KIDS.map(k => `<th>${k.name}</th>`).join("")}</tr>`;
+  for (const job of PLAN.extras) {
+    html += `<tr><td>${esc(job.icon + " " + job.name)}</td>` + KIDS.map((k, i) => {
+      const slot = job.slots[(i + week) % 3];
+      return `<td>${slot === null ? `<span style="color:var(--dim)">sitting out</span>` : DAYS[slot]}</td>`;
+    }).join("") + `</tr>`;
+  }
+  html += `</table><div class="tiny" style="margin-top:12px">Sunday's dog poo and pig cage are all three of them, every week.</div></div>`;
+
+  $("hall").innerHTML = html;
+  $("readCode").addEventListener("click", readCode);
+}
+
+function readCode() {
+  const raw = $("inCode").value;
+  if (!raw.trim()) { toast("Paste a code first"); return; }
+  let d;
+  try { d = decodeCode(raw); } catch (e) { toast(e.message); return; }
+  const prev = P.reports[d.kid.id];
+  const store = () => {
+    P.reports[d.kid.id] = { week: d.week, done: d.done, total: d.total, crests: d.crests,
+                            money: d.money, at: Date.now(), sameList: d.sameList, theirHash: d.theirHash };
+    save();
+    $("inCode").value = "";
+    toast(d.kid.name + "'s week is in", true);
+    renderHall();
+  };
+
+  /* An older code pasted after a newer one would quietly wind their progress
+     back, and it looks identical to a fresh paste. Ask first. */
+  const goesBackwards = prev && (d.week < prev.week || (d.week === prev.week && d.done < prev.done));
+  if (goesBackwards) {
+    ask({
+      title: "That code is older",
+      body: `You already have ${d.kid.name} at ${prev.done}/${prev.total} for ${prettyWeek(prev.week)}. `
+          + `This one says ${d.done}/${d.total} for ${prettyWeek(d.week)}. Using it will replace what you have.`,
+      action: "Use the older one",
+      onYes: store,
+    });
+    return;
+  }
+  store();
+}
+
+/* ── adjustments ────────────────────────────────────────────── */
+
+let adjKid = KIDS[0].id, adjCrests = 0, adjMoney = 0;
+
+function renderAdjust() {
+  const r = P.reports[adjKid];
+  let html = `<div class="sec">Add or take away</div>
+    <div class="tiny" style="margin-bottom:12px">This makes a short code. Give it to the child and they paste it into their Share screen — that's what actually moves their crests and dollars.</div>
+    <div class="card">
+      <div class="tiny" style="margin-bottom:8px">Who</div>
+      <div class="row" style="flex-wrap:wrap">${KIDS.map(k =>
+        `<button class="btn btn-sm ${k.id === adjKid ? "btn-gold" : ""}" data-kid="${k.id}">${k.name}</button>`).join("")}</div>
+
+      <div class="tiny" style="margin:16px 0 8px">Crests ${r ? `· they have ${r.crests}` : ""}</div>
+      <div class="spread">
+        <button class="btn btn-sm" data-adj="c-1">−1</button>
+        <div style="font-family:var(--display);font-size:26px;font-weight:700;color:${adjCrests < 0 ? "var(--neg)" : adjCrests > 0 ? "var(--pos)" : "var(--dim)"}">${adjCrests > 0 ? "+" : ""}${adjCrests}</div>
+        <button class="btn btn-sm" data-adj="c+1">+1</button>
+      </div>
+
+      <div class="tiny" style="margin:16px 0 8px">Dollars ${r ? `· $${r.money} owed` : ""}</div>
+      <div class="spread">
+        <button class="btn btn-sm" data-adj="m-5">−$5</button>
+        <div style="font-family:var(--display);font-size:26px;font-weight:700;color:${adjMoney < 0 ? "var(--neg)" : adjMoney > 0 ? "var(--pos)" : "var(--dim)"}">${adjMoney > 0 ? "+" : ""}$${Math.abs(adjMoney)}</div>
+        <button class="btn btn-sm" data-adj="m+5">+$5</button>
+      </div>
+      ${r && r.money > 0 ? `<button class="btn btn-sm btn-full btn-ghost" style="margin-top:12px" data-adj="payout">Pay out all $${r.money}</button>` : ""}
+    </div>`;
+
+  if (adjCrests || adjMoney) {
+    const code = encodeDecree(adjKid, adjCrests, adjMoney);
+    html += `<div class="sec">The code</div>
+      <div class="code-out" id="decOut">${code}</div>
+      <div class="row" style="margin-top:11px">
+        <button class="btn btn-house btn-full" id="copyDec">Copy code</button>
+        <button class="btn btn-ghost" id="clearDec">Clear</button>
+      </div>
+      <div class="tiny" style="margin-top:10px">Each code works once. Make a new one for the next change.</div>`;
+  }
+
+  $("adjust").innerHTML = html;
+
+  $("adjust").querySelectorAll("[data-kid]").forEach(b => b.addEventListener("click", () => {
+    adjKid = b.dataset.kid; adjCrests = 0; adjMoney = 0; renderAdjust();
+  }));
+  $("adjust").querySelectorAll("[data-adj]").forEach(b => b.addEventListener("click", () => {
+    const a = b.dataset.adj;
+    if (a === "c+1") adjCrests++;
+    else if (a === "c-1") adjCrests--;
+    else if (a === "m+5") adjMoney += 5;
+    else if (a === "m-5") adjMoney -= 5;
+    else if (a === "payout") adjMoney = -(P.reports[adjKid].money);
+    renderAdjust();
+  }));
+  const cd = $("copyDec");
+  if (cd) {
+    cd.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText($("decOut").textContent); toast("Code copied"); }
+      catch (e) { toast("Copy it from the box above"); }
+    });
+    $("clearDec").addEventListener("click", () => { adjCrests = 0; adjMoney = 0; renderAdjust(); });
+  }
+}
+
+/* ── chart of the whole family ──────────────────────────────── */
+
+function renderWall() {
+  const week = currentWeek();
+  let html = `<div class="sec">Every job, every child</div>
+    <div class="tiny" style="margin-bottom:14px">The full week as the rotation has set it. Handy for printing or settling an argument.</div>`;
+
+  for (const k of KIDS) {
+    const list = assignments(k.id, week);
+    const rest = restingExtra(k.id, week);
+    html += `<div class="hall-kid" data-house="${k.house}">
+      <div class="hall-name">${k.name}</div>
+      <div class="tiny" style="margin:4px 0 10px">${list.length} jobs this week${rest ? ` · sitting out ${esc(rest.name.toLowerCase())}` : ""}</div>`;
+    DAYS.forEach((d, di) => {
+      const forDay = list.filter(a => a.day === di);
+      if (!forDay.length) return;
+      html += `<div style="margin-bottom:9px"><div class="daygrp-name" style="font-size:11px;color:var(--muted)">${DAY_LONG[di]}</div>
+        <div class="tiny" style="color:var(--vellum);margin-top:3px">${forDay.map(a => esc(a.job.icon + " " + a.job.name)).join("<br>")}</div></div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<div class="sec">Print</div>
+    <div class="card"><div class="spread"><div><div class="led-n">Print this week's charts</div>
+      <div class="tiny">One page per child, ready for the fridge.</div></div>
+      <button class="btn btn-sm btn-gold" id="doPrint">Print</button></div></div>`;
+
+  $("wall").innerHTML = html;
+  $("doPrint").addEventListener("click", () => window.print());
+}
+
+/* ── sheet and chore list ──────────────────────────────────── */
+
+function openSheet(html) { $("sheet-body").innerHTML = html; $("sheet-ov").classList.add("open"); }
+/* Same reasoning as the child app: native dialogs are unreliable once
+   installed, so confirmations live in the sheet. */
+function ask(o) {
+  openSheet(`<div class="sheet-title">${esc(o.title)}</div>
+    ${o.body ? `<div class="tiny" style="margin-bottom:16px">${esc(o.body)}</div>` : ""}
+    <button class="btn btn-full ${o.danger ? "btn-danger" : "btn-gold"}" id="ask-yes">${esc(o.action || "Yes")}</button>
+    <button class="btn btn-ghost btn-full" style="margin-top:8px" id="ask-no">Cancel</button>`);
+  $("ask-yes").addEventListener("click", () => { closeSheet(); o.onYes(); });
+  $("ask-no").addEventListener("click", closeSheet);
+}
+
+function closeSheet() {
+  $("sheet-ov").classList.remove("open");
+  /* Drop the old contents so nothing stale can be re-triggered. */
+  setTimeout(() => { if (!$("sheet-ov").classList.contains("open")) $("sheet-body").innerHTML = ""; }, 240);
+}
+
+async function sharePlan() {
+  const code = encodePlan();
+  try { await navigator.clipboard.writeText(code); toast("Chore-list code copied", true); }
+  catch (e) {
+    openSheet(`<div class="sheet-title">Chore-list code</div>
+      <div class="tiny" style="margin-bottom:9px">Copy this and paste it into each child's Grown-ups screen.</div>
+      <div class="code-out">${esc(code)}</div>
+      <button class="btn btn-ghost btn-full" style="margin-top:12px" onclick="closeSheet()">Done</button>`);
+  }
+}
+
+function importPlanSheet() {
+  openSheet(`<div class="sheet-title">Paste a chore-list code</div>
+    <div class="tiny" style="margin-bottom:9px">Replaces the chore list this Hall uses to read codes.</div>
+    <textarea id="planIn" placeholder="CQP..."></textarea>
+    <button class="btn btn-gold btn-full" style="margin-top:12px" onclick="applyPlan()">Use this list</button>
+    <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`);
+}
+
+function applyPlan() {
+  let p;
+  try { p = decodePlan($("planIn").value); } catch (e) { toast(e.message); return; }
+  PLAN = p; savePlan(); closeSheet(); renderHall(); renderWall();
+  toast("Chore list updated — stamp " + planHash(), true);
+}
+
+/* ── chrome ─────────────────────────────────────────────────── */
+
+function timeAgo(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 2) return "just now";
+  if (m < 60) return m + " minutes ago";
+  const h = Math.round(m / 60);
+  if (h < 24) return h + " hour" + (h === 1 ? "" : "s") + " ago";
+  const d = Math.round(h / 24);
+  return d + " day" + (d === 1 ? "" : "s") + " ago";
+}
+
+let toastT = null;
+function toast(msg, gold) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (gold ? " gold" : "");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function go(name) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === name));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.go === name));
+  window.scrollTo(0, 0);
+  if (name === "hall") renderHall();
+  if (name === "adjust") renderAdjust();
+}
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => go(t.dataset.go)));
+$("topweek").textContent = "Week of " + prettyWeek(currentWeek());
+renderHall(); renderAdjust(); renderWall();
+go("hall");
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+</script>
+</body>
+</html>
