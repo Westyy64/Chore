@@ -1281,17 +1281,23 @@ function questRow(a, done) {
 function rotationTag(a) {
   const isToday = WEEK === currentWeek() && a.day === todayIndex();
 
-  if (a.kind === "rotating") {
+  /* Everything on this chart already belongs to this child, so the label's
+     job is to say *when* it's theirs and whether it moves. Anything that
+     rotates — the daily jobs, the block jobs and the weekend extras — gets
+     the same ownership wording, so no row reads as though it might be
+     somebody else's. Fixed daily jobs carry no label: they're always
+     everyone's, and a tag on all four of them is just noise. */
+  if (a.kind === "rotating" || a.kind === "extra") {
     if (isToday) return `<span class="quest-tag rot">Your turn today</span>`;
-    if (a.job.mode === "block") {
+
+    /* A job held for a run of days is worth naming, since it isn't obvious
+       from a single row that it's yours tomorrow as well. */
+    if (a.kind === "rotating" && a.job.mode === "block") {
       const b = BLOCKS.findIndex(block => block.includes(a.day));
       return `<span class="quest-tag rot">Yours ${blockLabel(b)}</span>`;
     }
     return `<span class="quest-tag rot">Your turn</span>`;
   }
-
-  if (a.kind === "extra")
-    return `<span class="quest-tag rot">${isToday ? "Your turn today" : "Weekend extra"}</span>`;
 
   if (a.kind === "shared")
     return `<span class="quest-tag shared">All three of you</span>`;

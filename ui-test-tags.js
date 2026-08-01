@@ -48,14 +48,22 @@ console.log("   " + (blockRows.length
   ? [...new Set(blockRows.map(r => `${r.tag} (${r.dayName})`))].join(", ")
   : "(no block-mode job has a run this week)"));
 
-console.log("\n4. Shared and extra rows are labelled correctly");
+console.log("\n4. Everything that rotates claims ownership the same way");
+/* A weekend extra is as much "yours" as a rotating daily is. If one says
+   "Your turn" and the other only says what kind of job it is, the second
+   reads as though it might be someone else's. */
+const extraNames = val("PLAN.extras.map(j=>j.name)");
+const extraRows = rows.filter(r => extraNames.includes(r.name));
+ok(extraRows.length > 0, "there should be weekend extras on the chart");
+extraRows.forEach(r => ok(/Your turn/.test(r.tag),
+  `"${r.name}" on ${r.dayName} should claim ownership, says "${r.tag}"`));
+ok(!rows.some(r => r.tag === "Weekend extra"), "no row should be labelled only by kind");
+console.log("   " + extraRows.map(r => `${r.name.slice(0, 22)} (${r.dayName}) → ${r.tag}`).join("; "));
+
+const sharedNames = val("PLAN.shared.map(j=>j.name)");
 rows.filter(r => /All three/.test(r.tag)).forEach(r =>
-  ok(val(`PLAN.shared.some(j=>${JSON.stringify(r.name)}.indexOf(j.name)===0)`) ||
-     /poo|cage/i.test(r.name), r.name + " shouldn't be marked shared"));
-const extras = rows.filter(r => r.tag === "Weekend extra");
-extras.forEach(r => ok(r.day !== today, "a weekend extra on today should say today, not " + r.tag));
-console.log("   shared:", rows.filter(r => /All three/.test(r.tag)).length,
-            "· extras not today:", extras.length);
+  ok(sharedNames.includes(r.name), r.name + " shouldn't be marked shared"));
+console.log("   shared rows:", rows.filter(r => /All three/.test(r.tag)).length);
 
 console.log("\n5. Nothing claims a turn the child doesn't have");
 const mine = val('assignments("child1",currentWeek()).map(a=>a.key)');

@@ -130,8 +130,12 @@ in general:
 | Your turn today | It's yours and the row is today's |
 | Your turn | It's yours, on a different day this week |
 | Yours Thu–Fri | A job held for a run of days, naming the run |
-| Weekend extra | Your weekend job, on a day that isn't today |
 | All three of you | Everyone does it together |
+| *(no label)* | A fixed daily job — always everyone's, every day |
+
+Everything that rotates uses the same ownership wording, weekend extras included.
+Labelling one by *when* it's yours and another only by *what kind of job it is* made
+the second read as though it might be somebody else's.
 
 `ui-test-tags.js` checks this by walking every row against its day heading, and a
 second pass moves "today" through all seven days to make sure nothing claims a day
