@@ -120,6 +120,23 @@ missed. Entering minutes is the tick; there is no separate box to check.
 Any job can be turned into a minutes job: **Settings → edit a job → weekly minutes
 target**. Leave it empty for a plain tick.
 
+## What each row says
+
+The label under a job's name is written to be true of **that row**, not of the week
+in general:
+
+| Label | Meaning |
+|---|---|
+| Your turn today | It's yours and the row is today's |
+| Your turn | It's yours, on a different day this week |
+| Yours Thu–Fri | A job held for a run of days, naming the run |
+| Weekend extra | Your weekend job, on a day that isn't today |
+| All three of you | Everyone does it together |
+
+`ui-test-tags.js` checks this by walking every row against its day heading, and a
+second pass moves "today" through all seven days to make sure nothing claims a day
+that isn't its own.
+
 ## Ticking
 
 A job can only be ticked **on its own day**. Tomorrow's jobs show a padlock;
@@ -293,6 +310,7 @@ To change the list permanently for any new install, edit `DEFAULT_PLAN` in
 | `ui-test-legal.js` | Checks the copyright notice is present and visible |
 | `ui-test-reading.js` | Reading minutes, the weekly target, and the shield reveal |
 | `ui-test-lock.js` | The Settings passcode, including changing it |
+| `ui-test-tags.js` | Every row's label is true of the row it's on |
 | `LICENSE.txt` | All rights reserved, plus the font licences |
 
 After changing anything, bump `V` in `sw.js` so phones pick up the new version.

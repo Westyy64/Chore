@@ -183,9 +183,7 @@ function questRow(a, done) {
   const l = label(a.job);
   const st = dayState(WEEK, a.day, backfillOn());
   const shut = st !== "open";
-  const tag = a.kind === "rotating" ? `<span class="quest-tag rot">Your turn today</span>`
-            : a.kind === "extra" ? `<span class="quest-tag rot">Weekend extra</span>`
-            : a.kind === "shared" ? `<span class="quest-tag shared">All three of you</span>` : "";
+  const tag = rotationTag(a);
 
   /* Jobs that record a number get a box instead of a tick circle — typing a
      number is the tick, so there's only one thing to do. */
@@ -218,6 +216,33 @@ function questRow(a, done) {
     <span class="quest-main"><span class="quest-name">${esc(l.name)}</span>${tag}</span>
     <span class="check${shut ? " check-shut" : ""}" aria-hidden="true">${mark}</span>
   </button>`;
+}
+
+/* What to say under a job's name.
+
+   This has to be true of the row it's on, not of the week in general — a
+   Thursday row saying "your turn today" on a Saturday is just wrong. So a
+   row only claims "today" when it is today, and a job held for a run of days
+   says which run, since that's the thing worth knowing. */
+function rotationTag(a) {
+  const isToday = WEEK === currentWeek() && a.day === todayIndex();
+
+  if (a.kind === "rotating") {
+    if (isToday) return `<span class="quest-tag rot">Your turn today</span>`;
+    if (a.job.mode === "block") {
+      const b = BLOCKS.findIndex(block => block.includes(a.day));
+      return `<span class="quest-tag rot">Yours ${blockLabel(b)}</span>`;
+    }
+    return `<span class="quest-tag rot">Your turn</span>`;
+  }
+
+  if (a.kind === "extra")
+    return `<span class="quest-tag rot">${isToday ? "Your turn today" : "Weekend extra"}</span>`;
+
+  if (a.kind === "shared")
+    return `<span class="quest-tag shared">All three of you</span>`;
+
+  return "";
 }
 
 /* A logged value is only accepted on its own day, same rule as a tick. */
