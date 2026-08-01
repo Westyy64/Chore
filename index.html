@@ -89,7 +89,8 @@ a{color:var(--house)}
 
 /* ══════════════ THE SHIELD — signature ══════════════ */
 .shield-stage{display:flex;flex-direction:column;align-items:center;padding:10px 0 4px;position:relative}
-.shield-svg{width:min(78vw,268px);height:auto;display:block;overflow:visible}
+.shield-svg{width:min(86vw,320px);height:auto;display:block;overflow:visible}
+.cover{transition:opacity .6s cubic-bezier(.4,0,.2,1)}
 .plate{transition:fill .45s ease,opacity .45s ease}
 .plate-off{fill:var(--ink3);opacity:.85}
 .plate-part{fill:var(--house);opacity:.28}
@@ -97,7 +98,8 @@ a{color:var(--house)}
 .plate-edge{fill:none;stroke:#0e0b1c;stroke-width:2.5}
 .shield-frame{fill:none;stroke:var(--line2);stroke-width:3;transition:stroke .5s ease}
 .sealed .shield-frame{stroke:var(--gold);filter:drop-shadow(0 0 9px var(--gold-dim))}
-.plate-day{font-family:var(--display);font-size:12px;font-weight:700;fill:#0e0b1c;opacity:.55;letter-spacing:.05em}
+.plate-day{font-family:var(--display);font-size:12px;font-weight:700;letter-spacing:.05em;
+  transition:opacity .6s ease,fill .6s ease;paint-order:stroke;stroke:#141126;stroke-width:3px}
 .plate-off + .plate-day,.plate-day.off{fill:var(--dim);opacity:1}
 .shield-caption{font-family:var(--display);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:14px;text-align:center}
 .shield-caption b{color:var(--house)}
@@ -331,6 +333,50 @@ textarea{resize:vertical;min-height:76px;font-size:14px;line-height:1.5;word-bre
 .nameslot[data-house=crimson]{border-left:3px solid #c8404f}
 .nameslot[data-house=azure]{border-left:3px solid #4183d6}
 .nameslot[data-house=emerald]{border-left:3px solid #2fa077}
+
+/* ══════════════ LOGGED VALUES ══════════════ */
+.quest-log{cursor:default}
+.minbox{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+.minstep{width:29px;height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--ink3);
+  color:var(--muted);font-size:16px;font-weight:700;padding:0;display:flex;align-items:center;justify-content:center}
+.minstep:disabled{opacity:.3}
+.minstep:active{transform:scale(.92)}
+.mininput{width:52px;height:32px;text-align:center;padding:0;font-size:15px;font-weight:600;
+  background:var(--ink3);border:1px solid var(--line2);border-radius:8px;color:var(--vellum);
+  -moz-appearance:textfield;appearance:textfield}
+.mininput::-webkit-outer-spin-button,.mininput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.mininput:focus{border-color:var(--house);outline:none}
+.quest-log.done .mininput{border-color:var(--house);color:var(--house)}
+.quest-log.done .quest-name{text-decoration:none;color:var(--vellum)}
+
+.meter{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:14px}
+.meter.met{border-color:var(--house-line)}
+.meter-name{font-size:13.5px;font-weight:600}
+.meter-val{font-family:var(--display);font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
+.meter.met .meter-val{color:var(--house)}
+.meter .bar{margin-top:10px}
+.meter .bar i{background:var(--house)}
+.meter-note{font-size:11.5px;color:var(--dim);margin-top:7px}
+.hall-log{font-size:12px;color:var(--muted);margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.hall-log b{color:var(--vellum);font-family:var(--display);font-weight:700}
+.hall-log.met b{color:var(--pos)}
+
+/* ══════════════ SETTINGS LOCK ══════════════ */
+.lock{text-align:center;padding:26px 0 10px;max-width:300px;margin:0 auto}
+.lock-icon{font-size:34px;opacity:.85}
+.lock-title{font-family:var(--display);font-size:17px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-top:12px}
+.lock-sub{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+.pips{display:flex;justify-content:center;gap:14px;margin:26px 0 28px}
+.pip{width:13px;height:13px;border-radius:50%;border:2px solid var(--line2);transition:all .18s}
+.pip.on{background:var(--house);border-color:var(--house)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.pips.wrong{animation:shake .42s}
+.pips.wrong .pip{border-color:var(--neg);background:transparent}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.key{height:58px;border-radius:14px;border:1px solid var(--line);background:var(--ink2);
+  font-family:var(--display);font-size:22px;font-weight:700;color:var(--vellum);padding:0}
+.key:active{transform:scale(.94);background:var(--ink3)}
+.key-del{font-family:var(--body);font-size:17px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -366,7 +412,7 @@ textarea{resize:vertical;min-height:76px;font-size:14px;line-height:1.5;word-bre
     <span>Share</span></button>
   <button class="tab" data-go="grown">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2v.2a2 2 0 11-4 0v-.1A1.7 1.7 0 005 19.4l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 002.6 15H2.4a2 2 0 110-4h.1A1.7 1.7 0 004.6 9l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 009 4.6V4.4a2 2 0 114 0v.1A1.7 1.7 0 0015 6.6l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 001.2 2.9h.2a2 2 0 110 4h-.1z"/></svg>
-    <span>Grown-ups</span></button>
+    <span>Settings</span></button>
 </nav>
 
 <div class="sheet-ov" id="sheet-ov" onclick="if(event.target===this)closeSheet()">
@@ -491,7 +537,8 @@ const DEFAULT_PLAN = {
   fixed: [
     { id: "tidy",  icon: "🧸", name: "Tidy your space & pick up your things" },
     { id: "weeds", icon: "🌿", name: "Outside tidy: pull 3 weeds" },
-    { id: "read",  icon: "📚", name: "Homework + read (60 mins per week)" },
+    { id: "homework", icon: "✏️", name: "Homework" },
+    { id: "read", icon: "📚", name: "Reading", log: "minutes", goal: 60 },
   ],
   /* Two ways a job can rotate.
        mode "daily" — a different child every single day. `start` is who has
@@ -689,6 +736,50 @@ function rosterFor(week) {
       });
 }
 
+/* ── logged values ───────────────────────────────────────────
+   Some jobs record a number as well as a tick — reading is minutes, with a
+   weekly target rather than a daily one. Values live in wk.log, keyed the
+   same way as ticks, so a deleted job's numbers are simply ignored. */
+
+function loggedJobs() {
+  return allJobs().filter(j => j.log);
+}
+
+function logTotal(state, week, jobId) {
+  const wk = state.weeks[week];
+  if (!wk || !wk.log) return 0;
+  let n = 0;
+  for (const k in wk.log) if (k.slice(0, k.indexOf(":")) === jobId) n += Number(wk.log[k]) || 0;
+  return n;
+}
+
+function logFor(state, week, key) {
+  const wk = state.weeks[week];
+  return (wk && wk.log && Number(wk.log[key])) || 0;
+}
+
+/* Returns the minutes actually stored, after clamping. */
+function setLog(state, week, key, value) {
+  const wk = weekOf(state, week);
+  wk.log = wk.log || {};
+  const n = Math.max(0, Math.min(600, Math.round(Number(value) || 0)));
+  if (n === 0) { delete wk.log[key]; delete wk.ticks[key]; }
+  else { wk.log[key] = n; wk.ticks[key] = 1; }   // logging time is the tick
+  return n;
+}
+
+/* Is this particular job-day satisfied?
+
+   For a job with a weekly target, hitting the target settles the whole week:
+   60 minutes of reading done across three evenings shouldn't leave four days
+   looking missed. Otherwise it's just the tick. */
+function isDone(state, week, a) {
+  const wk = state.weeks[week];
+  if (!wk) return false;
+  if (a.job.log && a.job.goal && logTotal(state, week, a.job.id) >= a.job.goal) return true;
+  return !!wk.ticks[a.key];
+}
+
 /* ── what's tickable ─────────────────────────────────────────
    A job can only be ticked on its own day. Future days are always shut;
    earlier days in this week are shut too unless a grown-up has turned on
@@ -708,7 +799,7 @@ function blankState(kidId) {
   return { v: SCHEMA, kid: kidId, weeks: {}, crests: 0, money: 0, ledger: [], applied: [] };
 }
 function blankWeek() {
-  return { ticks: {}, sealed: false, claimed: {} };
+  return { ticks: {}, log: {}, sealed: false, claimed: {} };
 }
 function keyFor(kidId) { return "quest-" + kidId + "-v1"; }
 
@@ -753,11 +844,11 @@ function weekOf(state, w) {
 function progress(state, kidId, week) {
   const list = assignments(kidId, week);
   const wk = state.weeks[week] || blankWeek();
-  const done = list.filter(a => wk.ticks[a.key]).length;
+  const done = list.filter(a => isDone(state, week, a)).length;
 
   const plates = DAYS.map((_, d) => {
     const forDay = list.filter(a => a.day === d);
-    return { day: d, total: forDay.length, done: forDay.filter(a => wk.ticks[a.key]).length };
+    return { day: d, total: forDay.length, done: forDay.filter(a => isDone(state, week, a)).length };
   });
 
   return {
@@ -767,6 +858,12 @@ function progress(state, kidId, week) {
     plates,
     lit: plates.filter(p => p.total > 0 && p.done === p.total).length,
     perfect: done === list.length && list.length > 0,
+    logs: loggedJobs().map(j => ({
+      job: j,
+      done: logTotal(state, week, j.id),
+      goal: j.goal || 0,
+      met: !j.goal || logTotal(state, week, j.id) >= j.goal,
+    })),
     jobsToSeal: Math.max(0, Math.ceil(list.length * SEAL_AT) - done),
     platesToSeal: Math.max(0, SEAL_PLATES - plates.filter(p => p.total > 0 && p.done === p.total).length),
   };
@@ -822,20 +919,23 @@ function encodeCode(state, kidId, week) {
   for (let i = 0; i < bits.length; i += 5)
     packed += parseInt(bits.slice(i, i + 5).padEnd(5, "0"), 2).toString(32);
 
-  const parts = ["CQ2", kidIndex(kidId), week, packed, state.crests, Math.round(state.money), planHash()];
+  /* Logged values ride as a compact list so the Hall can show reading too. */
+  const logs = loggedJobs().map(j => logTotal(state, week, j.id)).join("-") || "0";
+  const parts = ["CQ3", kidIndex(kidId), week, packed, state.crests, Math.round(state.money), logs, planHash()];
   return parts.join(".") + "." + checksum(parts.join("."));
 }
 
 function decodeCode(code) {
   const raw = String(code).trim().replace(/\s+/g, "");
   const parts = raw.split(".");
-  if (parts.length !== 8 || parts[0] !== "CQ2") throw new Error("That doesn't look like a quest code.");
-  if (checksum(parts.slice(0, 7).join(".")) !== parts[7]) throw new Error("That code is missing a character or two — ask for it again.");
+  if (parts.length !== 9 || parts[0] !== "CQ3") throw new Error("That doesn't look like a quest code.");
+  if (checksum(parts.slice(0, 8).join(".")) !== parts[8]) throw new Error("That code is missing a character or two — ask for it again.");
 
   const kid = KIDS[Number(parts[1])];
   if (!kid) throw new Error("That code names a child this app doesn't know.");
   const week = Number(parts[2]);
-  const theirHash = parts[6];
+  const theirHash = parts[7];
+  const logged = String(parts[6]).split("-").map(Number);
 
   /* If their chore list differs from ours the bits mean different jobs,
      so report the totals but don't pretend to know which ones. */
@@ -851,8 +951,10 @@ function decodeCode(code) {
   const done = sameList ? Object.keys(ticks).length : bits.split("").filter(b => b === "1").length;
   const total = sameList ? list.length : bits.replace(/0+$/, "").length;
 
+  const logs = loggedJobs().map((j, i) => ({ job: j, done: logged[i] || 0, goal: j.goal || 0,
+                                             met: !j.goal || (logged[i] || 0) >= j.goal }));
   return { kid, week, ticks, crests: Number(parts[4]), money: Number(parts[5]),
-           total, done, sameList, theirHash };
+           total, done, sameList, theirHash, logs };
 }
 
 /* A grown-up's adjustment, sent back the other way.
@@ -886,8 +988,10 @@ function checksum(s) {
 function encodePlan() {
   /* Packed as bare arrays rather than objects — the key names would be
      two thirds of the code otherwise. */
+  /* [id, icon, name, log, goal] — the last two are what makes reading a
+     minutes box rather than a tick, so they have to travel too. */
   const compact = [
-    PLAN.fixed.map(j => [j.id, j.icon, j.name]),
+    PLAN.fixed.map(j => [j.id, j.icon, j.name, j.log || 0, j.goal || 0]),
     PLAN.rotating.map(j => [j.id, j.icon, j.name, j.mode || "block", j.mode === "daily" ? j.start : j.base]),
     PLAN.extras.map(j => [j.id, j.icon, j.name, j.slots]),
     PLAN.shared.map(j => [j.id, j.icon, j.name, j.day]),
@@ -917,7 +1021,11 @@ function decodePlan(code) {
   if (!Array.isArray(c) || c.length !== 4) throw new Error("That chore-list code is missing some jobs.");
 
   const plan = {
-    fixed:    c[0].map(a => ({ id: a[0], icon: a[1], name: a[2] })),
+    fixed:    c[0].map(a => {
+      const j = { id: a[0], icon: a[1], name: a[2] };
+      if (a[3]) { j.log = a[3]; if (a[4]) j.goal = a[4]; }
+      return j;
+    }),
     rotating: c[1].map(a => a[3] === "daily"
       ? { id: a[0], icon: a[1], name: a[2], mode: "daily", start: a[4] }
       : { id: a[0], icon: a[1], name: a[2], mode: "block", base: a[4] }),
@@ -965,6 +1073,26 @@ let justSealed = false;
 let VIEWING_PAST = false;
 
 const APP_VERSION = "1.0";
+
+/* Settings sits behind a passcode so a child can't quietly hand themselves
+   crests or rewrite the chore list. It unlocks for the session only.
+
+   Being straight about what this is: the code lives in a file served from
+   GitHub Pages, so anyone who thinks to view the page source can read it.
+   It stops an opportunistic tap, not a determined teenager. Change it in
+   Settings and the new one is stored on the device instead, which is
+   genuinely private. */
+const DEFAULT_PASS = "9876";
+const PASS_KEY = "quest-pass-v1";
+let UNLOCKED = false;
+let padEntry = "";
+
+function passcode() {
+  try { return localStorage.getItem(PASS_KEY) || DEFAULT_PASS; } catch (e) { return DEFAULT_PASS; }
+}
+function setPasscode(v) {
+  try { localStorage.setItem(PASS_KEY, v); return true; } catch (e) { return false; }
+}
 
 /* A page can name its child (child1.html), or the app can ask once and
    remember the answer (index.html). Both end up in the same place. */
@@ -1030,24 +1158,61 @@ const PLATE_GEO = [
 ];
 const SHIELD_PATH = "M20,10 L220,10 L220,150 C220,205 175,245 120,272 C65,245 20,205 20,150 Z";
 
+/* The emblem fills the whole shield face. It starts hidden under seven dark
+   plates, one per day; finishing a day lifts that plate and reveals the
+   picture beneath in full colour. A part-finished day lifts partway, so the
+   image comes in gradually across the week rather than in seven jumps.
+
+   Emoji are colour bitmaps, so they can't be recoloured with `fill` — the
+   grey state is a desaturating filter underneath instead, which is why the
+   emblem is drawn twice. */
 function shieldSvg(p, sealed) {
-  let plates = "", labels = "";
+  const uid = "s" + (shieldSvg.n = (shieldSvg.n || 0) + 1);   // ids must be unique per render
+  let covers = "", labels = "";
+
   PLATE_GEO.forEach((g, d) => {
     const st = p.plates[d];
-    const cls = st.total === 0 ? "plate-off" : st.done === st.total ? "plate-on" : st.done > 0 ? "plate-part" : "plate-off";
-    plates += `<rect class="plate ${cls}" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"/>`
-            + `<rect class="plate-edge" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"/>`;
-    labels += `<text class="plate-day${cls === "plate-on" ? "" : " off"}" x="${g.cx}" y="${g.cy}" `
-            + `text-anchor="middle" dominant-baseline="middle">${DAYS[d].toUpperCase()}</text>`;
+    const frac = st.total === 0 ? 0 : st.done / st.total;
+
+    /* How much of the cover is left: fully done clears it, nothing done
+       keeps it solid, part-way thins it. */
+    const cover = st.total === 0 ? 0.9 : frac === 1 ? 0 : 0.9 - frac * 0.55;
+    covers += `<rect class="cover" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"
+      fill="#141126" opacity="${cover.toFixed(3)}"/>`;
+    covers += `<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"
+      fill="none" stroke="#0e0b1c" stroke-width="2" opacity="${frac === 1 ? 0.35 : 0.9}"/>`;
+
+    /* The day label fades out as its plate clears, so a finished shield is
+       just the picture. */
+    labels += `<text class="plate-day" x="${g.cx}" y="${g.cy}" text-anchor="middle"
+      dominant-baseline="middle" opacity="${frac === 1 ? 0 : 0.85}"
+      fill="${frac > 0 ? "var(--vellum)" : "#6d6392"}">${DAYS[d].toUpperCase()}</text>`;
   });
+
   return `<svg class="shield-svg" viewBox="0 0 240 292" xmlns="http://www.w3.org/2000/svg" role="img"
-    aria-label="Shield, ${p.lit} of 7 days complete">
-    <defs><clipPath id="sh"><path d="${SHIELD_PATH}"/></clipPath></defs>
-    <g clip-path="url(#sh)">${plates}</g>
+    aria-label="Shield, ${p.lit} of 7 days complete${sealed ? ", sealed" : ""}">
+    <defs>
+      <clipPath id="clip-${uid}"><path d="${SHIELD_PATH}"/></clipPath>
+      <filter id="grey-${uid}"><feColorMatrix type="saturate" values="0"/></filter>
+    </defs>
+
+    <g clip-path="url(#clip-${uid})">
+      <rect x="0" y="0" width="240" height="292" fill="var(--house)" opacity="0.16"/>
+
+      <!-- the dull version, always there so the shape reads even at zero -->
+      <text x="120" y="150" text-anchor="middle" dominant-baseline="central"
+        font-size="188" filter="url(#grey-${uid})" opacity="0.3">${esc(emblem())}</text>
+
+      <!-- the full-colour version, revealed as the covers lift -->
+      <text x="120" y="150" text-anchor="middle" dominant-baseline="central"
+        font-size="188">${esc(emblem())}</text>
+
+      ${covers}
+    </g>
+
     ${labels}
-    <circle cx="120" cy="243" r="27" fill="#141126" stroke="${sealed ? "var(--gold)" : "var(--line2)"}" stroke-width="3"/>
-    <text x="120" y="245" text-anchor="middle" dominant-baseline="central" font-size="30">${esc(emblem())}</text>
     <path class="shield-frame" d="${SHIELD_PATH}"/>
+    ${sealed ? `<path d="${SHIELD_PATH}" fill="none" stroke="var(--gold)" stroke-width="7" opacity="0.5"/>` : ""}
   </svg>`;
 }
 
@@ -1075,6 +1240,31 @@ function questRow(a, done) {
   const tag = a.kind === "rotating" ? `<span class="quest-tag rot">Your turn today</span>`
             : a.kind === "extra" ? `<span class="quest-tag rot">Weekend extra</span>`
             : a.kind === "shared" ? `<span class="quest-tag shared">All three of you</span>` : "";
+
+  /* Jobs that record a number get a box instead of a tick circle — typing a
+     number is the tick, so there's only one thing to do. */
+  if (a.job.log) {
+    const mins = logFor(S, WEEK, a.key);
+    const total = logTotal(S, WEEK, a.job.id);
+    const goalMet = a.job.goal && total >= a.job.goal;
+    return `<div class="quest quest-log${mins ? " done" : ""}${shut ? " shut" : ""}">
+      <span class="quest-icon">${l.icon}</span>
+      <span class="quest-main"><span class="quest-name">${esc(l.name)}</span>
+        <span class="quest-tag${goalMet ? " shared" : ""}">${a.job.goal
+          ? `${total} of ${a.job.goal} mins this week${goalMet ? " ✓" : ""}`
+          : `${total} mins this week`}</span></span>
+      <span class="minbox">
+        <button class="minstep" data-log-step="${a.key}" data-by="-5" ${shut || !mins ? "disabled" : ""}
+          aria-label="Five minutes less">−</button>
+        <input class="mininput" type="number" inputmode="numeric" min="0" max="600" step="5"
+          value="${mins || ""}" placeholder="0" data-log="${a.key}" ${shut ? "disabled" : ""}
+          aria-label="Minutes read on ${DAY_LONG[a.day]}">
+        <button class="minstep" data-log-step="${a.key}" data-by="5" ${shut ? "disabled" : ""}
+          aria-label="Five minutes more">+</button>
+      </span>
+    </div>`;
+  }
+
   const mark = done ? "✓" : st === "future" ? "🔒" : st === "missed" ? "–" : "";
   return `<button class="quest${done ? " done" : ""}${shut ? " shut" : ""}" data-key="${a.key}"
       data-day="${a.day}" aria-pressed="${done}"${shut && !done ? ` aria-disabled="true"` : ""}>
@@ -1082,6 +1272,37 @@ function questRow(a, done) {
     <span class="quest-main"><span class="quest-name">${esc(l.name)}</span>${tag}</span>
     <span class="check${shut ? " check-shut" : ""}" aria-hidden="true">${mark}</span>
   </button>`;
+}
+
+/* A logged value is only accepted on its own day, same rule as a tick. */
+function setMinutes(key, day, value) {
+  const st = dayState(WEEK, day, backfillOn());
+  if (st !== "open") {
+    toast(st === "future" ? DAY_LONG[day] + " isn't here yet"
+        : st === "missed" ? DAY_LONG[day] + " is closed — a grown-up can allow catching up"
+        : "That week is finished and can't be changed");
+    renderChart();
+    return;
+  }
+  const before = progress(S, KID.id, WEEK);
+  setLog(S, WEEK, key, value);
+  const events = reconcile(S, KID.id, WEEK);
+  persist();
+
+  const after = progress(S, KID.id, WEEK);
+  const job = allJobs().find(j => j.id === key.slice(0, key.indexOf(":")));
+  if (job && job.goal) {
+    const wasMet = before.logs.find(x => x.job.id === job.id);
+    const nowMet = after.logs.find(x => x.job.id === job.id);
+    if (nowMet && nowMet.met && wasMet && !wasMet.met) {
+      confetti();
+      toast(job.name + " target reached — " + nowMet.done + " mins this week", true);
+    }
+  }
+  if (events.includes("sealed")) { justSealed = true; confetti(); toast("Shield sealed — 1 crest is yours", true); }
+  haptic(12);
+  renderChart();
+  renderPurse();
 }
 
 function renderChart() {
@@ -1104,6 +1325,24 @@ function renderChart() {
   let html = `<div class="shield-stage${justSealed ? " just-sealed" : ""}${wk.sealed ? " sealed" : ""}">
       ${shieldSvg(p, wk.sealed)}${caption}
     </div>`;
+
+  /* Weekly targets sit right under the shield — they're a week-long thing,
+     not something that belongs in one day's list. */
+  if (p.logs.length) {
+    html += p.logs.map(L => {
+      const pct = L.goal ? Math.min(100, Math.round((L.done / L.goal) * 100)) : 0;
+      return `<div class="meter${L.met ? " met" : ""}">
+        <div class="spread">
+          <span class="meter-name">${esc(label(L.job).icon + " " + label(L.job).name)} this week</span>
+          <span class="meter-val">${L.done}${L.goal ? ` / ${L.goal}` : ""} mins${L.met ? " ✓" : ""}</span>
+        </div>
+        ${L.goal ? `<div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="meter-note">${L.met
+          ? "Target reached — anything more is a bonus."
+          : `${L.goal - L.done} minutes to go. Add them on any day below.`}</div>` : ""}
+      </div>`;
+    }).join("");
+  }
 
   /* Today first — it's what anyone opening this in the evening actually wants. */
   if (isThisWeek) {
@@ -1147,8 +1386,22 @@ function renderChart() {
   $("chart").innerHTML = html;
   justSealed = false;
 
-  $("chart").querySelectorAll(".quest").forEach(b =>
+  $("chart").querySelectorAll(".quest[data-key]").forEach(b =>
     b.addEventListener("click", () => tick(b.dataset.key, Number(b.dataset.day))));
+
+  $("chart").querySelectorAll("[data-log]").forEach(inp => {
+    const day = Number(inp.dataset.log.split(":")[1]);
+    const commit = () => setMinutes(inp.dataset.log, day, inp.value);
+    inp.addEventListener("change", commit);
+    inp.addEventListener("blur", commit);
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
+  });
+
+  $("chart").querySelectorAll("[data-log-step]").forEach(b => b.addEventListener("click", () => {
+    const key = b.dataset.logStep;
+    const day = Number(key.split(":")[1]);
+    setMinutes(key, day, logFor(S, WEEK, key) + Number(b.dataset.by));
+  }));
 }
 
 function tick(key, day) {
@@ -1429,6 +1682,54 @@ function restorePrompt() {
   $("ask-no").addEventListener("click", closeSheet);
 }
 
+/* ── the settings lock ──────────────────────────────────────── */
+
+function renderLock(msg) {
+  padEntry = "";
+  $("grown").innerHTML = `
+    <div class="lock">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">Settings</div>
+      <div class="lock-sub">${msg || "Enter the passcode to change names, chores or rewards."}</div>
+      <div class="pips" id="pips">${[0,1,2,3].map(() => `<span class="pip"></span>`).join("")}</div>
+      <div class="pad">
+        ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="key" data-pad="${n}">${n}</button>`).join("")}
+        <span></span>
+        <button class="key" data-pad="0">0</button>
+        <button class="key key-del" data-pad="del" aria-label="Delete">⌫</button>
+      </div>
+    </div>`;
+
+  $("grown").querySelectorAll("[data-pad]").forEach(b => b.addEventListener("click", () => {
+    const v = b.dataset.pad;
+    if (v === "del") padEntry = padEntry.slice(0, -1);
+    else if (padEntry.length < 4) padEntry += v;
+    haptic(8);
+    drawPips();
+    if (padEntry.length === 4) setTimeout(tryUnlock, 140);
+  }));
+  drawPips();
+}
+
+function drawPips() {
+  const pips = $("pips");
+  if (!pips) return;
+  [...pips.children].forEach((p, i) => p.classList.toggle("on", i < padEntry.length));
+}
+
+function tryUnlock() {
+  if (padEntry === passcode()) {
+    UNLOCKED = true;
+    haptic(30);
+    renderGrown();
+    return;
+  }
+  const pips = $("pips");
+  if (pips) { pips.classList.add("wrong"); setTimeout(() => pips.classList.remove("wrong"), 420); }
+  haptic(70);
+  renderLock("That wasn't right. Try again.");
+}
+
 /* ── sheet ──────────────────────────────────────────────────── */
 
 function openSheet(html) {
@@ -1464,7 +1765,8 @@ const SECTIONS = [
 ];
 
 function jobSummary(section, job) {
-  if (section === "fixed") return "Every day";
+  const target = job.log && job.goal ? " · " + job.goal + " mins a week" : "";
+  if (section === "fixed") return "Every day" + target;
   if (section === "rotating")
     return job.mode === "daily"
       ? "Changes daily · " + DAYS.map((d, n) => d + " " + shortName(dailyOwner(job, WEEK, n))).join("  ")
@@ -1480,7 +1782,12 @@ function renderGrown() {
 
   const me = kidIndex(KID.id);
 
-  let html = `<div class="sec">Everyone's names</div>
+  let html = `<div class="spread" style="margin-bottom:4px">
+      <span class="eyebrow">Settings · unlocked</span>
+      <button class="btn btn-sm btn-ghost" id="relock">Lock again</button>
+    </div>
+
+    <div class="sec">Everyone's names</div>
     <div class="tiny" style="margin-bottom:11px">Put all three brothers in, and every list in the app will say who's
       doing what instead of “Child 2”. Names stay on this phone.</div>
     <div class="card">`;
@@ -1561,6 +1868,17 @@ function renderGrown() {
       <div class="tiny">Keeps everything already ticked. Only changes which chart this phone opens.</div></div>
       <button class="btn btn-sm btn-ghost" id="reident">Change</button></div></div>`}
 
+    <div class="sec">Passcode</div>
+    <div class="card">
+      <div class="tiny" style="margin-bottom:9px">Four digits, needed to open Settings. It unlocks until the app is closed.</div>
+      <div class="row">
+        <input type="password" id="newPass" inputmode="numeric" maxlength="4" placeholder="New 4-digit code" style="letter-spacing:.3em">
+        <button class="btn btn-sm btn-gold" id="savePass">Set</button>
+      </div>
+      <div class="tiny" style="margin-top:10px;color:var(--dim)">The code this app shipped with is readable by anyone who
+        views the page source. Setting your own stores it on this phone instead, where it can't be looked up.</div>
+    </div>
+
     <div class="sec">About</div>
     <div class="card">
       <div class="tiny">Family Quest · version ${APP_VERSION}<br>
@@ -1577,6 +1895,25 @@ function renderGrown() {
   $("grown").innerHTML = html;
 
   wirePicker($("gPick"), () => { renderChart(); renderPurse(); });
+  $("relock").addEventListener("click", () => {
+    UNLOCKED = false;
+    renderLock();
+    toast("Settings locked");
+  });
+  $("savePass").addEventListener("click", () => {
+    const v = $("newPass").value.trim();
+    if (!/^\d{4}$/.test(v)) { toast("The passcode has to be four digits"); return; }
+    ask({
+      title: "Change the passcode?",
+      body: "You'll need " + v + " to open Settings from now on. Write it down somewhere — there's no way to recover it.",
+      action: "Set it to " + v,
+      onYes: () => {
+        if (!setPasscode(v)) { toast("Couldn't save — this phone's storage is full"); return; }
+        $("newPass").value = "";
+        toast("Passcode changed", true);
+      },
+    });
+  });
   $("saveWho").addEventListener("click", () => {
     $("grown").querySelectorAll("[data-name-slot]").forEach(inp => {
       NAMES[Number(inp.dataset.nameSlot)] = inp.value.trim().slice(0, 20);
@@ -1690,6 +2027,12 @@ function editJob(section, i) {
       <input type="text" id="j-name" value="${esc(job.name)}" placeholder="What is it?" aria-label="Job name">
     </div>
     ${extra}
+    <div class="tiny" style="margin:14px 0 6px">Weekly minutes target</div>
+    <div class="row">
+      <input type="number" id="j-goal" min="0" max="1000" step="5" value="${job.log ? (job.goal || 0) : ""}"
+        placeholder="none" style="width:96px;text-align:center">
+      <span class="tiny">Leave empty for a plain tick. Any number turns it into a minutes box, like reading.</span>
+    </div>
     <button class="btn btn-gold btn-full" style="margin-top:14px" onclick="saveJob('${section}',${i})">Save</button>
     <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`);
   setTimeout(() => { const n = $("j-name"); if (n && isNew) n.focus(); }, 60);
@@ -1724,6 +2067,10 @@ function saveJob(section, i) {
   const job = isNew ? newJobFor(section) : Object.assign({}, PLAN[section][i]);
   job.name = name;
   job.icon = $("j-icon").value.trim() || "⭐";
+
+  const goal = Number($("j-goal").value);
+  if (goal > 0) { job.log = "minutes"; job.goal = Math.round(goal); }
+  else { delete job.log; delete job.goal; }
 
   if (section === "rotating") {
     job.mode = $("j-mode").value;
@@ -1835,10 +2182,12 @@ function renderTop() {
 
 function renderAll() {
   applyHouse();
-  renderTop(); renderChart(); renderPurse(); renderShare(); renderGrown();
+  renderTop(); renderChart(); renderPurse(); renderShare();
+  if (UNLOCKED) renderGrown(); else renderLock();
 }
 
 function go(name) {
+  if (name === "grown" && !UNLOCKED) renderLock();
   SCREEN = name;
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === name));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.go === name));
