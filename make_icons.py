@@ -1,3 +1,4 @@
+# FAMILY QUEST — © 2026. All rights reserved. Not licensed for redistribution.
 """Shield sigils, one per house. Drawn at 4x and downsampled for clean edges."""
 from PIL import Image, ImageDraw
 

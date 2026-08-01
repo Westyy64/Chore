@@ -17,7 +17,7 @@ const tab = n => click([...doc.querySelectorAll(".tab")].find(t => t.dataset.go 
 const sheetOpen = () => $("sheet-ov").classList.contains("open");
 const yes = () => { ok(sheetOpen(), "a sheet should have opened to ask"); click($("ask-yes")); };
 
-$("wName").value = "Grayson"; click($("wGo"));
+$("wName").value = "Alex"; click($("wGo"));
 console.log("Dialogs suppressed — every confirm() would return false");
 
 /* ── money quest undo, the reported bug ────────────────────── */

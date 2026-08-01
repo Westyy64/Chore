@@ -1,3 +1,6 @@
+/*! FAMILY QUEST — © 2026. All rights reserved.
+ *  Personal family chore app. Not licensed for redistribution.
+ */
 /* ══════════════ FAMILY QUEST — heraldic design tokens ══════════════ */
 :root{
   --ink:#141126; --ink2:#1c1834; --ink3:#262042; --ink4:#312a52;
@@ -281,7 +284,9 @@ textarea{resize:vertical;min-height:76px;font-size:14px;line-height:1.5;word-bre
 .daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .daycell{background:var(--ink3);border-radius:7px;padding:7px 2px;text-align:center}
 .dc-day{display:block;font-size:9px;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
-.dc-kid{display:block;font-family:var(--display);font-size:13px;font-weight:700;margin-top:3px}
+.dc-kid{display:block;font-family:var(--display);font-size:12px;font-weight:700;margin-top:3px;
+  line-height:1.15;word-break:break-word;hyphens:none}
+@media (max-width:420px){.dc-kid{font-size:10px}.daycell{padding:6px 1px}}
 .btn-danger{background:#4a1620;border-color:#7a2334;color:#f0a8b4}
 
 /* ══════════════ COLOUR & SYMBOL PICKER ══════════════ */
@@ -298,3 +303,9 @@ textarea{resize:vertical;min-height:76px;font-size:14px;line-height:1.5;word-bre
 .emblem.on{border-color:var(--house);background:var(--house-soft);box-shadow:0 0 0 1px var(--house)}
 .emblem:active{transform:scale(.92)}
 @media (max-width:380px){.emblems{grid-template-columns:repeat(6,1fr)}}
+.nameslot{flex:0 0 auto;width:46px;text-align:center;font-family:var(--display);font-size:11px;font-weight:700;
+  letter-spacing:.08em;color:var(--muted);background:var(--ink3);border:1px solid var(--line);
+  border-radius:8px;padding:10px 0}
+.nameslot[data-house=crimson]{border-left:3px solid #c8404f}
+.nameslot[data-house=azure]{border-left:3px solid #4183d6}
+.nameslot[data-house=emerald]{border-left:3px solid #2fa077}

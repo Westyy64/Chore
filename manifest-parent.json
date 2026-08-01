@@ -2,7 +2,7 @@
   "id": "./parent.html",
   "name": "Quest Hall",
   "short_name": "Quest Hall",
-  "description": "Family chore chart.",
+  "description": "Family chore chart. © 2026. All rights reserved. Not licensed for redistribution.",
   "start_url": "./parent.html",
   "scope": "./",
   "display": "standalone",

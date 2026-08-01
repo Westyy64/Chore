@@ -2,7 +2,7 @@
   "id": "./child3.html",
   "name": "Child 3's Quest",
   "short_name": "Child 3",
-  "description": "Family chore chart.",
+  "description": "Family chore chart. © 2026. All rights reserved. Not licensed for redistribution.",
   "start_url": "./child3.html",
   "scope": "./",
   "display": "standalone",

@@ -1,0 +1,10 @@
+# Copy this to private-words.txt and put one name per line.
+# private-words.txt is gitignored, so it stays on your machine.
+#
+# Put in anything that shouldn't be published: your children's names,
+# nicknames, their school, street name, pet names — anything that could
+# identify them if someone found the repo.
+
+Ada
+Kwame
+Yuki

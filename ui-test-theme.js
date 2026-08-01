@@ -25,7 +25,7 @@ click([...doc.querySelectorAll("#wPick [data-emblem]")].find(b => b.dataset.embl
 ok(val("emblem()") === "🐺", "the wolf should be chosen, got " + val("emblem()"));
 console.log("  chose violet + 🐺 before finishing setup");
 
-$("wName").value = "Grayson";
+$("wName").value = "Alex";
 click($("wGo"));
 ok(houseVar() === "#8b5cf6", "the choice should survive into the app");
 ok(val("S").custom.colour === "violet" && val("S").custom.emblem === "🐺", "and be saved");

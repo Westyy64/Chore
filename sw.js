@@ -1,4 +1,5 @@
-/* Family Quest service worker.
+/*! FAMILY QUEST — © 2026. All rights reserved. Not licensed for redistribution.
+   Service worker.
    Pages are network-first so a new build lands as soon as you're online.
    Everything else is cache-first — it barely changes and needs to work offline. */
 const V = "quest-v2";

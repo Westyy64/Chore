@@ -1,5 +1,8 @@
 # Family Quest
 
+> © 2026. All rights reserved. Personal family chore app.
+> Not licensed for redistribution — see `LICENSE.txt`.
+
 Five self-contained pages, one shared rotation. Each child gets their own chart;
 grown-ups get the Quest Hall.
 
@@ -134,6 +137,45 @@ applied twice.
 Every code carries a checksum, so a mistyped one is refused rather than silently
 applying the wrong thing.
 
+## Copyright
+
+Every page carries a notice in its head, a banner at the top of its script, and one
+in its manifest. It's also visible to anyone using the app, under **Grown-ups →
+About** and in the Hall. `LICENSE.txt` spells out all-rights-reserved and credits
+the two typefaces, which are open-licensed.
+
+The year comes from `new Date().getFullYear()` at build time, so rebuilding rolls it
+over. There's no name in the notice — add one in `build_pages.js` and `LICENSE.txt`
+if you want, but bear in mind a public repo makes it public.
+
+A caveat worth being honest about: this is a deterrent, not a lock. Anything served
+from GitHub Pages can be viewed and saved by whoever finds it. The notice tells
+people they may not reuse it; it can't stop them. If that matters, make the repo
+private and install to the phones another way.
+
+## Nothing private is in this repo
+
+No real name appears in any file here. The three slots ship as **Child 1, Child 2
+and Child 3**; the app asks for names once it is installed and keeps them in that
+browser's storage. A child typing their name is writing to their own phone, not to
+GitHub — pushing an update never carries a name with it, and pulling one never
+overwrites what they typed.
+
+Before every push, run:
+
+```
+node check-private.js
+```
+
+Copy `private-words.example.txt` to `private-words.txt`, put your children's names
+in it one per line, and the check fails if any of them appear in a file that would
+be uploaded. `private-words.txt` is gitignored, so the list itself is never
+published either.
+
+The one place names do travel is inside the **chore-list code**, so you can set up
+four phones without typing them four times. That code is pasted phone to phone and
+is never uploaded. The weekly progress codes carry ticks and totals only, no names.
+
 ## Colour and symbol
 
 Each child picks a **house colour** from eight, and a **symbol** from sixteen — or
@@ -153,11 +195,20 @@ eight works and not just the three the slots ship with.
 The three slots ship as **Child 1, Child 2 and Child 3**. Nobody's real name is in
 any file, which is what makes a public repo safe.
 
-The first time the app opens, it asks for a name and stores it on that phone only.
-It can be changed any time under **Grown-ups → This child**, along with their book
-series for the $5 reading quest. The Quest Hall still shows the slot numbers, since
-it has no way of knowing what each phone chose — the codes carry ticks and totals,
-not names.
+Setup asks for the child's own name **and their brothers'**, because the rotation is
+only useful if you can see who has what. Once all three are in, every roster in the
+app — the daily grid, the block tables, the weekend extras, the Quest Hall — says
+each child's real name rather than "Child 2".
+
+All three can be re-edited any time under **Grown-ups → Everyone's names**, or in the
+Hall. Names are stored on the device, shared by all four pages on it.
+
+To save typing them on four phones, names ride along inside the **chore-list code** —
+paste that once and a phone has both the jobs and the names. They are deliberately
+kept out of the list's stamp, so renaming somebody never makes two phones look out
+of step.
+
+Blank names fall back to the numbered labels, so nothing breaks if you skip it.
 
 ## Editing the chore list
 
@@ -211,5 +262,10 @@ To change the list permanently for any new install, edit `DEFAULT_PLAN` in
 | `ui-test-dialogs.js` | Every destructive action, with native dialogs suppressed |
 | `ui-test-theme.js` | Colour and symbol picking, including across a restart |
 | `ui-test-review.js` | The bugs found in review: sealing, full storage, stale codes |
+| `ui-test-names.js` | Naming all three, and the names reaching every roster |
+| `ui-test-privacy.js` | Proves a typed name never leaves the device |
+| `check-private.js` | Pre-push scan for anything private. `node check-private.js` |
+| `ui-test-legal.js` | Checks the copyright notice is present and visible |
+| `LICENSE.txt` | All rights reserved, plus the font licences |
 
 After changing anything, bump `V` in `sw.js` so phones pick up the new version.

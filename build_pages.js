@@ -3,6 +3,13 @@
    Run: node build_pages.js */
 const fs = require("fs");
 
+/* Rolls over on its own each year, so the notice never goes stale. */
+const YEAR = new Date().getFullYear();
+
+const BANNER = `/*! FAMILY QUEST — © ${YEAR}. All rights reserved.
+ *  Personal family chore app. Not licensed for redistribution.
+ *  Everything a child enters stays in their own browser. */`;
+
 const css = fs.readFileSync("quest.css", "utf8");
 const engine = fs.readFileSync("quest.js", "utf8");
 const appJs = fs.readFileSync("app.js", "utf8");
@@ -22,6 +29,7 @@ const head = (title, icon, manifest, appleTitle) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- FAMILY QUEST — © ${YEAR}. All rights reserved. Personal family chore app. Not licensed for redistribution. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -38,6 +46,7 @@ const head = (title, icon, manifest, appleTitle) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/*! FAMILY QUEST — © ${YEAR}. All rights reserved. Not licensed for redistribution. */
 ${css}</style>
 </head>`;
 
@@ -93,6 +102,7 @@ ${TABS}
 <div id="confetti" aria-hidden="true"></div>
 
 <script>
+${BANNER}
 ${engine}
 ${appJs}</script>
 </body>
@@ -149,6 +159,7 @@ const parentPage = () => `${head("Quest Hall", "icon-parent", "manifest-parent.j
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+${BANNER}
 ${engine}
 ${parentJs}</script>
 </body>
@@ -159,7 +170,7 @@ const manifest = (name, shortName, start, icon) => JSON.stringify({
   id: "./" + start,
   name,
   short_name: shortName,
-  description: "Family chore chart.",
+  description: `Family chore chart. © ${YEAR}. All rights reserved. Not licensed for redistribution.`,
   start_url: "./" + start,
   scope: "./",
   display: "standalone",

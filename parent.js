@@ -1,4 +1,8 @@
 "use strict";
+/*! FAMILY QUEST — © 2026. All rights reserved.
+ *  Personal family chore app. Not licensed for redistribution.
+ *  The Quest Hall: reading codes, adjustments, rosters.
+ */
 /* ═══════════════════════════════════════════════════════════════
    FAMILY QUEST — the parent hall
    Reads the codes the children send you. Nothing syncs by itself.
@@ -34,7 +38,7 @@ function renderHall() {
 
     if (!r) {
       html += `<div class="hall-kid" data-house="${k.house}">
-        <div class="hall-name">${k.name}</div>
+        <div class="hall-name">${esc(nameOf(KIDS.indexOf(k)))}</div>
         <div class="tiny" style="margin-top:6px">Nothing received yet.</div></div>`;
       continue;
     }
@@ -45,7 +49,7 @@ function renderHall() {
     const ago = timeAgo(r.at);
 
     html += `<div class="hall-kid" data-house="${k.house}">
-      <div class="spread"><div class="hall-name">${k.name}</div>
+      <div class="spread"><div class="hall-name">${esc(nameOf(KIDS.indexOf(k)))}</div>
         <div class="tiny">${pct}%${pct >= 90 ? " · sealed" : ""}</div></div>
       <div class="bar"><i style="width:${pct}%;background:${colour}"></i></div>
       <div class="hall-stats">
@@ -65,6 +69,15 @@ function renderHall() {
     <textarea id="inCode" placeholder="CQ1.0.3.1f9k2z.5.25.7x"></textarea>
     <button class="btn btn-gold btn-full" style="margin-top:9px" id="readCode">Read the code</button>`;
 
+  html += `<div class="sec">Everyone's names</div>
+    <div class="tiny" style="margin-bottom:11px">Used across this Hall. Send the chore-list code below to put the same
+      names on the children's phones.</div>
+    <div class="card">${KIDS.map((k, i) => `<div class="row" style="margin-bottom:${i === 2 ? 0 : 9}px">
+      <span class="nameslot" data-house="${k.house}">#${i + 1}</span>
+      <input type="text" data-name-slot="${i}" value="${esc(NAMES[i] || "")}" placeholder="${k.name}" maxlength="20">
+    </div>`).join("")}
+    <button class="btn btn-gold btn-full" style="margin-top:12px" id="saveNames">Save names</button></div>`;
+
   html += `<div class="sec">The chore list</div>
     <div class="card">
       <div class="tiny">Yours is stamped <b style="color:var(--gold)">${planHash()}</b>. Every phone has to match for the
@@ -75,23 +88,28 @@ function renderHall() {
       </div>
     </div>`;
 
+  html += `<div class="sec">About</div>
+    <div class="card"><div class="tiny">Family Quest · Quest Hall<br>
+      © ${new Date().getFullYear()}. All rights reserved. Not licensed for redistribution.<br><br>
+      Codes are read on this device only. Nothing is uploaded.</div></div>`;
+
   html += `<div class="sec">Who has what this week</div>`;
   for (const r of rosterFor(week)) {
     html += `<div class="card" style="margin-bottom:8px"><div class="led-n" style="margin-bottom:9px">${esc(r.job.icon + " " + r.job.name)}</div>`;
     if (r.daily) {
       html += `<div class="daygrid">` + r.days.map(d =>
         `<div class="daycell"><span class="dc-day">${d.label}</span>
-         <span class="dc-kid hn" data-house="${d.kid.house}">${esc(d.kid.name.replace("Child ", "#"))}</span></div>`).join("") + `</div>
+         <span class="dc-kid hn" data-house="${d.kid.house}">${esc(shortName(kidIndex(d.kid.id)))}</span></div>`).join("") + `</div>
         <div class="tiny" style="margin-top:9px">Changes every day, and shifts again on Monday.</div>`;
     } else {
       html += `<table class="rota"><tr>` + r.blocks.map(b => `<th>${b.label}</th>`).join("") + `</tr><tr>` +
-        r.blocks.map(b => `<td><span class="hn" data-house="${b.kid.house}">${b.kid.name}</span></td>`).join("") + `</tr></table>`;
+        r.blocks.map(b => `<td><span class="hn" data-house="${b.kid.house}">${esc(nameOfId(b.kid.id))}</span></td>`).join("") + `</tr></table>`;
     }
     html += `</div>`;
   }
 
   html += `<div class="card" style="margin-top:10px"><table class="rota">
-    <tr><th>Weekend extra</th>${KIDS.map(k => `<th>${k.name}</th>`).join("")}</tr>`;
+    <tr><th>Weekend extra</th>${KIDS.map((k, i) => `<th>${esc(nameOf(i))}</th>`).join("")}</tr>`;
   for (const job of PLAN.extras) {
     html += `<tr><td>${esc(job.icon + " " + job.name)}</td>` + KIDS.map((k, i) => {
       const slot = job.slots[(i + week) % 3];
@@ -102,6 +120,14 @@ function renderHall() {
 
   $("hall").innerHTML = html;
   $("readCode").addEventListener("click", readCode);
+  $("saveNames").addEventListener("click", () => {
+    $("hall").querySelectorAll("[data-name-slot]").forEach(inp => {
+      NAMES[Number(inp.dataset.nameSlot)] = inp.value.trim().slice(0, 20);
+    });
+    saveNames();
+    renderHall(); renderAdjust(); renderWall();
+    toast("Saved", true);
+  });
 }
 
 function readCode() {
@@ -115,7 +141,7 @@ function readCode() {
                             money: d.money, at: Date.now(), sameList: d.sameList, theirHash: d.theirHash };
     save();
     $("inCode").value = "";
-    toast(d.kid.name + "'s week is in", true);
+    toast(nameOfId(d.kid.id) + "'s week is in", true);
     renderHall();
   };
 
@@ -125,7 +151,7 @@ function readCode() {
   if (goesBackwards) {
     ask({
       title: "That code is older",
-      body: `You already have ${d.kid.name} at ${prev.done}/${prev.total} for ${prettyWeek(prev.week)}. `
+      body: `You already have ${nameOfId(d.kid.id)} at ${prev.done}/${prev.total} for ${prettyWeek(prev.week)}. `
           + `This one says ${d.done}/${d.total} for ${prettyWeek(d.week)}. Using it will replace what you have.`,
       action: "Use the older one",
       onYes: store,
@@ -145,8 +171,8 @@ function renderAdjust() {
     <div class="tiny" style="margin-bottom:12px">This makes a short code. Give it to the child and they paste it into their Share screen — that's what actually moves their crests and dollars.</div>
     <div class="card">
       <div class="tiny" style="margin-bottom:8px">Who</div>
-      <div class="row" style="flex-wrap:wrap">${KIDS.map(k =>
-        `<button class="btn btn-sm ${k.id === adjKid ? "btn-gold" : ""}" data-kid="${k.id}">${k.name}</button>`).join("")}</div>
+      <div class="row" style="flex-wrap:wrap">${KIDS.map((k, ki) =>
+        `<button class="btn btn-sm ${k.id === adjKid ? "btn-gold" : ""}" data-kid="${k.id}">${esc(nameOf(ki))}</button>`).join("")}</div>
 
       <div class="tiny" style="margin:16px 0 8px">Crests ${r ? `· they have ${r.crests}` : ""}</div>
       <div class="spread">
@@ -210,7 +236,7 @@ function renderWall() {
     const list = assignments(k.id, week);
     const rest = restingExtra(k.id, week);
     html += `<div class="hall-kid" data-house="${k.house}">
-      <div class="hall-name">${k.name}</div>
+      <div class="hall-name">${esc(nameOf(KIDS.indexOf(k)))}</div>
       <div class="tiny" style="margin:4px 0 10px">${list.length} jobs this week${rest ? ` · sitting out ${esc(rest.name.toLowerCase())}` : ""}</div>`;
     DAYS.forEach((d, di) => {
       const forDay = list.filter(a => a.day === di);
@@ -272,7 +298,11 @@ function importPlanSheet() {
 function applyPlan() {
   let p;
   try { p = decodePlan($("planIn").value); } catch (e) { toast(e.message); return; }
-  PLAN = p; savePlan(); closeSheet(); renderHall(); renderWall();
+  const incoming = p.__names;
+  delete p.__names;
+  PLAN = p; savePlan();
+  if (incoming && incoming.some(n => n && n.trim())) { NAMES = incoming.map(n => String(n || "").slice(0, 20)); saveNames(); }
+  closeSheet(); renderHall(); renderAdjust(); renderWall();
   toast("Chore list updated — stamp " + planHash(), true);
 }
 

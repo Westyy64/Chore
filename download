@@ -1,0 +1,7 @@
+# The list of names you check for must never be uploaded.
+private-words.txt
+
+node_modules/
+package-lock.json
+package.json
+.DS_Store

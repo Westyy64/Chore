@@ -1,4 +1,8 @@
 "use strict";
+/*! FAMILY QUEST — © 2026. All rights reserved.
+ *  Personal family chore app. Not licensed for redistribution.
+ *  The child app: chart, purse, sharing, grown-ups.
+ */
 /* ═══════════════════════════════════════════════════════════════
    FAMILY QUEST — child app
    Each child page names its child with a data-kid attribute on <body>.
@@ -13,6 +17,8 @@ let WEEK = currentWeek();
 let SCREEN = "chart";
 let justSealed = false;
 let VIEWING_PAST = false;
+
+const APP_VERSION = "1.0";
 
 /* A page can name its child (child1.html), or the app can ask once and
    remember the answer (index.html). Both end up in the same place. */
@@ -32,7 +38,11 @@ function label(job) {
   return { name: o.name || job.name, icon: o.icon || job.icon };
 }
 function kidName() {
-  return (S.custom && S.custom.name) || KID.name;
+  return nameOfId(KID.id);
+}
+function setOwnName(v) {
+  NAMES[kidIndex(KID.id)] = String(v || "").trim().slice(0, 20);
+  saveNames();
 }
 function kidSeries() {
   return (S.custom && S.custom.series) || KID.series;
@@ -431,7 +441,7 @@ function applyDecree() {
   if (!raw.trim()) { toast("Paste the code first"); return; }
   let d;
   try { d = decodeDecree(raw); } catch (e) { toast(e.message); return; }
-  if (d.kid.id !== KID.id) { toast("That code is for " + d.kid.name + ", not you"); return; }
+  if (d.kid.id !== KID.id) { toast("That code is for " + nameOfId(d.kid.id) + ", not you"); return; }
   if (S.applied.includes(d.id)) { toast("That code has already been used"); return; }
 
   rememberApplied(S, d.id);
@@ -511,10 +521,10 @@ function jobSummary(section, job) {
   if (section === "fixed") return "Every day";
   if (section === "rotating")
     return job.mode === "daily"
-      ? "Changes daily · " + DAYS.map((d, n) => d + " " + KIDS[dailyOwner(job, WEEK, n)].name.replace("Child ", "")).join("  ")
-      : BLOCKS.map((b, i) => blockLabel(i) + " " + KIDS[job.base[i]].name).join(" · ");
+      ? "Changes daily · " + DAYS.map((d, n) => d + " " + shortName(dailyOwner(job, WEEK, n))).join("  ")
+      : BLOCKS.map((b, i) => blockLabel(i) + " " + nameOf(job.base[i])).join(" · ");
   if (section === "extras")
-    return KIDS.map((k, i) => k.name + " " + (job.slots[i] === null || job.slots[i] === undefined ? "sits out" : DAYS[job.slots[i]])).join(" · ");
+    return KIDS.map((k, i) => nameOf(i) + " " + (job.slots[i] === null || job.slots[i] === undefined ? "sits out" : DAYS[job.slots[i]])).join(" · ");
   return DAY_LONG[job.day];
 }
 function blockLabel(i) { return ["Mon–Wed", "Thu–Fri", "Sat–Sun"][i]; }
@@ -522,14 +532,27 @@ function blockLabel(i) { return ["Mon–Wed", "Thu–Fri", "Sat–Sun"][i]; }
 function renderGrown() {
   S.custom = S.custom || {};
 
-  let html = `<div class="sec">This child</div>
+  const me = kidIndex(KID.id);
+
+  let html = `<div class="sec">Everyone's names</div>
+    <div class="tiny" style="margin-bottom:11px">Put all three brothers in, and every list in the app will say who's
+      doing what instead of “Child 2”. Names stay on this phone.</div>
+    <div class="card">`;
+  KIDS.forEach((k, i) => {
+    html += `<div class="row" style="margin-bottom:${i === 2 ? 0 : 9}px">
+      <span class="nameslot" data-house="${k.house}">${i === me ? "You" : "#" + (i + 1)}</span>
+      <input type="text" data-name-slot="${i}" value="${esc(NAMES[i] || "")}" placeholder="${k.name}" maxlength="20"
+        autocomplete="${i === me ? "given-name" : "off"}">
+    </div>`;
+  });
+  html += `</div>
+
+    <div class="sec">Just you</div>
     <div class="card">
-      <div class="tiny" style="margin-bottom:6px">Name</div>
-      <input type="text" id="cName" value="${esc(kidName())}">
-      <div class="tiny" style="margin:12px 0 6px">Book series for the $5 reading quest</div>
+      <div class="tiny" style="margin-bottom:6px">Book series for the $5 reading quest</div>
       <input type="text" id="cSeries" value="${esc(kidSeries())}" placeholder="leave empty if none">
-      <button class="btn btn-gold btn-full" style="margin-top:12px" id="saveWho">Save</button>
     </div>
+    <button class="btn btn-gold btn-full" style="margin-top:10px" id="saveWho">Save names</button>
 
     <div class="sec">Colour and symbol</div>
     <div class="tiny" style="margin-bottom:11px">Changes the whole app and the boss on your shield. Takes effect as you tap.</div>
@@ -592,6 +615,14 @@ function renderGrown() {
       <div class="tiny">Keeps everything already ticked. Only changes which chart this phone opens.</div></div>
       <button class="btn btn-sm btn-ghost" id="reident">Change</button></div></div>`}
 
+    <div class="sec">About</div>
+    <div class="card">
+      <div class="tiny">Family Quest · version ${APP_VERSION}<br>
+      © ${new Date().getFullYear()}. All rights reserved. Not licensed for redistribution.<br><br>
+      Everything you enter — names, ticks, crests — stays in this browser on this phone.
+      Nothing is uploaded and there is no account.</div>
+    </div>
+
     <div class="sec">Start over</div>
     <div class="card"><div class="spread"><div><div class="led-n">Wipe this child's data</div>
       <div class="tiny">Ticks, crests and dollars, all of it. Can't be undone.</div></div>
@@ -601,10 +632,13 @@ function renderGrown() {
 
   wirePicker($("gPick"), () => { renderChart(); renderPurse(); });
   $("saveWho").addEventListener("click", () => {
-    S.custom.name = $("cName").value.trim() || KID.name;
+    $("grown").querySelectorAll("[data-name-slot]").forEach(inp => {
+      NAMES[Number(inp.dataset.nameSlot)] = inp.value.trim().slice(0, 20);
+    });
+    saveNames();
     S.custom.series = $("cSeries").value.trim();
     persist();
-    toast("Saved", true);
+    toast(anyNamesSet() ? "Saved" : "Saved — using the numbered names", true);
     renderAll();
   });
   const ri = $("grown").querySelector("#reident");
@@ -653,11 +687,11 @@ function rosterHtml(week) {
     if (r.daily) {
       out += `<div class="daygrid">` + r.days.map(d =>
         `<div class="daycell"><span class="dc-day">${d.label}</span>
-         <span class="dc-kid hn" data-house="${d.kid.house}">${esc(d.kid.name.replace("Child ", "#"))}</span></div>`).join("") + `</div>
+         <span class="dc-kid hn" data-house="${d.kid.house}">${esc(shortName(kidIndex(d.kid.id)))}</span></div>`).join("") + `</div>
         <div class="tiny" style="margin-top:9px">Changes every day, and shifts again on Monday.</div>`;
     } else {
       out += `<table class="rota">` + `<tr>` + r.blocks.map(b => `<th>${b.label}</th>`).join("") + `</tr><tr>` +
-        r.blocks.map(b => `<td><span class="hn" data-house="${b.kid.house}">${esc(b.kid.name)}</span></td>`).join("") + `</tr></table>`;
+        r.blocks.map(b => `<td><span class="hn" data-house="${b.kid.house}">${esc(nameOfId(b.kid.id))}</span></td>`).join("") + `</tr></table>`;
     }
     out += `</div>`;
   }
@@ -830,11 +864,20 @@ function importPlanSheet() {
 function applyPlan() {
   let p;
   try { p = decodePlan($("planIn").value); } catch (e) { toast(e.message); return; }
+  const incoming = p.__names;
+  delete p.__names;
   PLAN = p;
   savePlan();
+
+  /* A code from a phone that has everyone's names saves retyping them. */
+  if (incoming && incoming.some(n => n && n.trim())) {
+    NAMES = incoming.map(n => String(n || "").slice(0, 20));
+    saveNames();
+  }
   closeSheet();
   renderAll();
-  toast("Chore list updated — stamp " + planHash(), true);
+  toast(incoming && incoming.some(n => n && n.trim())
+    ? "Chore list and names updated" : "Chore list updated — stamp " + planHash(), true);
 }
 
 /* ── chrome ─────────────────────────────────────────────────── */
@@ -969,8 +1012,16 @@ function renderWelcome() {
       <div class="tiny" style="margin-bottom:6px">Your name</div>
       <input type="text" id="wName" placeholder="${KID.name}" autocomplete="given-name">
       <div class="tiny" style="margin:14px 0 6px">A book series you're reading (you can leave this empty)</div>
-      <input type="text" id="wSeries" placeholder="e.g. Scorpio">
+      <input type="text" id="wSeries" placeholder="e.g. the series you're reading">
     </div>
+
+    <div class="sec">Your brothers</div>
+    <div class="tiny" style="margin-bottom:11px">Add them and the app will tell you who has which job each day. You can do this later instead.</div>
+    <div class="card">${KIDS.map((k, i) => i === kidIndex(KID.id) ? "" :
+      `<div class="row" style="margin-bottom:9px">
+        <span class="nameslot" data-house="${k.house}">#${i + 1}</span>
+        <input type="text" data-name-slot="${i}" value="${esc(NAMES[i] || "")}" placeholder="${k.name}" maxlength="20">
+      </div>`).join("")}</div>
     <div class="card" style="margin-top:10px" id="wPick">${pickerHtml()}</div>
     <button class="btn btn-gold btn-full" style="margin-top:12px" id="wGo">That's me</button>
     <button class="btn btn-ghost btn-full" style="margin-top:9px" id="wSkip">Skip for now</button>`;
@@ -978,8 +1029,12 @@ function renderWelcome() {
   const finish = () => {
     const n = $("wName").value.trim();
     const s = $("wSeries").value.trim();
+    $("chart").querySelectorAll("[data-name-slot]").forEach(inp => {
+      NAMES[Number(inp.dataset.nameSlot)] = inp.value.trim().slice(0, 20);
+    });
     S.custom = S.custom || {};
-    S.custom.name = n || KID.name;
+    setOwnName(n);
+    saveNames();
     if (s) S.custom.series = s;
     S.custom.named = 1;
     persist();

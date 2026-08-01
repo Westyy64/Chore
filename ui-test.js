@@ -34,10 +34,10 @@ ok(!window.__err, "page should load without throwing");
 /* ── first run ─────────────────────────────────────────────── */
 console.log("\nFirst run");
 ok(text().includes("What should we call you"), "a fresh install should ask for a name");
-$("wName").value = "Grayson";
-$("wSeries").value = "Scorpio";
+$("wName").value = "Alex";
+$("wSeries").value = "Some Series";
 click($("wGo"));
-ok($("topname").textContent.includes("Grayson"), "the header should use the typed name, got " + $("topname").textContent);
+ok($("topname").textContent.includes("Alex"), "the header should use the typed name, got " + $("topname").textContent);
 console.log("  named:", $("topname").textContent, "·", $("topweek").textContent);
 
 /* ── ticking is bound to the day ───────────────────────────── */

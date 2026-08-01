@@ -1,4 +1,8 @@
 "use strict";
+/*! FAMILY QUEST — © 2026. All rights reserved.
+ *  Personal family chore app. Not licensed for redistribution.
+ *  Shared engine: rotation, storage, sealing, sync codes.
+ */
 /* ═══════════════════════════════════════════════════════════════
    FAMILY QUEST — shared engine
    Used by every child page and by the parent hall.
@@ -38,6 +42,50 @@ const HOUSE_COLOURS = [
 const EMBLEMS = ["🦁","🐉","🦅","🐺","🦊","🐻","⚔️","🏹","⚡","🔥","🌙","⭐","🍀","🛡️","👑","🌊"];
 
 const DEFAULT_EMBLEM = { child1: "🦁", child2: "🐉", child3: "🦅" };
+
+/* ── who everyone is ─────────────────────────────────────────
+   The three slots ship as Child 1/2/3 so no real name is in any file.
+   Once installed, a grown-up types everyone's actual names in, and every
+   roster on that device reads from here — so a child looking at Tuesday
+   sees their brother's name, not a slot number.
+
+   Stored under one key shared by all four pages on the device. Names are
+   deliberately kept out of planHash(): renaming somebody must never make
+   two phones look out of step, because it doesn't change any job. */
+
+const NAMES_KEY = "quest-names-v1";
+let NAMES = loadNames();
+
+function loadNames() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(NAMES_KEY));
+    if (Array.isArray(raw) && raw.length === 3) return raw.map(n => String(n || "").slice(0, 20));
+  } catch (e) {}
+  return ["", "", ""];
+}
+function saveNames() {
+  try { localStorage.setItem(NAMES_KEY, JSON.stringify(NAMES)); return true; } catch (e) { return false; }
+}
+
+/* The name to show for slot i — what was typed, or the shipped placeholder. */
+function nameOf(i) {
+  return (NAMES[i] && NAMES[i].trim()) || KIDS[i].name;
+}
+function nameOfId(id) {
+  return nameOf(kidIndex(id));
+}
+/* A compact form for the seven-across daily grid. Cutting a name mid-word
+   reads worse than shrinking the type, so the full first name is kept and
+   the CSS scales it down; only something very long gets truncated. */
+function shortName(i) {
+  const n = nameOf(i);
+  if (!(NAMES[i] && NAMES[i].trim())) return "#" + (i + 1);
+  const first = n.trim().split(/\s+/)[0];
+  return first.length > 9 ? first.slice(0, 8) + "…" : first;
+}
+function anyNamesSet() {
+  return NAMES.some(n => n && n.trim());
+}
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const DAY_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -462,7 +510,9 @@ function encodePlan() {
     PLAN.extras.map(j => [j.id, j.icon, j.name, j.slots]),
     PLAN.shared.map(j => [j.id, j.icon, j.name, j.day]),
   ];
-  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(compact))))
+  /* Names ride along so one paste sets a phone up completely, but they sit
+     outside the hash — see the note by NAMES. */
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify([compact, NAMES]))))
     .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   return "CQP." + planHash() + "." + b64;
 }
@@ -473,10 +523,14 @@ function decodePlan(code) {
   const parts = raw.split(".");
   if (parts.length !== 3) throw new Error("That chore-list code looks incomplete.");
 
-  let c;
+  let c, names = null;
   try {
     const b64 = parts[2].replace(/-/g, "+").replace(/_/g, "/");
-    c = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    const outer = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    /* Newer codes are [plan, names]; older ones are just the plan. */
+    if (Array.isArray(outer) && outer.length === 2 && Array.isArray(outer[1]) && outer[1].length === 3) {
+      c = outer[0]; names = outer[1];
+    } else c = outer;
   } catch (e) { throw new Error("That chore-list code couldn't be read."); }
   if (!Array.isArray(c) || c.length !== 4) throw new Error("That chore-list code is missing some jobs.");
 
@@ -494,6 +548,10 @@ function decodePlan(code) {
   }
   for (const j of plan.extras)
     if (!Array.isArray(j.slots) || j.slots.length !== 3) throw new Error("A weekend extra in that code is set up wrongly.");
+  /* Names ride along for the caller to pick off, but must never end up in
+     PLAN itself — non-enumerable keeps them out of JSON.stringify, so a
+     saved plan and a hashed plan stay exactly what they were. */
+  Object.defineProperty(plan, "__names", { value: names, enumerable: false, writable: true, configurable: true });
   return plan;
 }
 

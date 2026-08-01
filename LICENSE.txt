@@ -1,0 +1,18 @@
+FAMILY QUEST
+Copyright © 2026. All rights reserved.
+
+This is a personal family chore application. It is published so it can be
+installed on the household's own phones, not as an open-source project.
+
+You may not copy, modify, distribute, sublicense, sell, or host this software
+or any part of it without the copyright holder's written permission.
+
+No warranty of any kind is given. The software is provided as is, and the
+copyright holder is not liable for any claim, damage, or other liability
+arising from its use.
+
+Third-party components used, under their own licences:
+  Cinzel and Outfit typefaces — SIL Open Font License 1.1, served by Google Fonts.
+
+All application code, layout, artwork, and the shield and crest designs are
+the copyright holder's own work.
